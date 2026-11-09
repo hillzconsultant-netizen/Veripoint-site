@@ -35,11 +35,11 @@
       var boxes = [];
       data.catalog.forEach(function (c) {
         var has = a.tier === 'super_admin' || a.permissions.indexOf(c.code) >= 0;
-        var cb = h('input', { type: 'checkbox', id: 'p-' + c.code, value: c.code }); cb.checked = has;
+        var cb = h('input', { type: 'checkbox', id: 'p-' + c.code, value: c.code, style: 'width:18px;height:18px;flex:none;margin:3px 0 0;padding:0' }); cb.checked = has;
         var noManage = c.code === 'admins.manage' && !isSuper;
         cb.disabled = locked || noManage; boxes.push(cb);
-        s.append(h('div', { class: 'li' }, h('label', { for: 'p-' + c.code, style: 'display:flex;gap:10px;align-items:flex-start;margin:0' }, cb,
-          h('span', {}, h('b', {}, c.code), h('div', { class: 'sub2' }, c.description || '', noManage ? ' (only a Super Admin can change this)' : '')))));
+        s.append(h('div', { class: 'li' }, h('label', { for: 'p-' + c.code, style: 'display:flex;gap:12px;align-items:flex-start;margin:0;font-weight:400;text-align:left' }, cb,
+          h('span', { style: 'flex:1;min-width:0;text-align:left' }, h('b', {}, c.code), h('div', { class: 'sub2' }, c.description || '', noManage ? ' (only a Super Admin can change this)' : '')))));
       });
       var m = h('div', { role: 'alert' });
       if (!locked) {
