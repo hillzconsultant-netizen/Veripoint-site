@@ -33,7 +33,7 @@
       try {
         var r = await rpc('admin_list_applications', { p_status: st.status || null, p_search: st.q || null, p_limit: st.size, p_offset: st.page * st.size });
         st.total = r.total; body.replaceChildren();
-        if (!r.rows.length) body.append(h('tr', {}, h('td', { colspan: 8, class: 'empty' }, st.q || st.status ? 'No applications match your search.' : 'No applications yet. They will appear here as customers submit them.')));
+        if (!r.rows.length) body.append(h('tr', {}, h('td', { colspan: 8, class: 'empty' }, (inQ.value.trim() || selStatus.value) ? 'No applications match your search.' : 'No applications yet. They will appear here as customers submit them.')));
         r.rows.forEach(function (x) {
           var tr = h('tr', { tabindex: 0, role: 'button', 'aria-label': 'Open ' + x.reference, onclick: function () { openDetail(x.id); }, onkeydown: function (e) { if (e.key === 'Enter') openDetail(x.id); } },
             h('td', {}, h('b', {}, x.reference), h('div', { class: 'sub2' }, x.order_reference), (x.documents || x.uploads_to_review) ? h('div', { class: 'sub2' }, x.documents + ' sent · ' + x.uploads_to_review + ' to review') : null),

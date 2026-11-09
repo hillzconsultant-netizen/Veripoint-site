@@ -3,10 +3,11 @@
   var TIER = { super_admin: 'Super Admin', admin: 'Admin', staff: 'Staff' };
   var LIVE = [
     ['dashboard', 'Dashboard', '/admin/dashboard', null],
-    ['applications', 'Service Applications', '/admin/applications', 'applications.view']
+    ['applications', 'Service Applications', '/admin/applications', ['applications.view']],
+    ['services', 'Service Management', '/admin/services', ['services.manage', 'pricing.manage']]
   ];
   var SOON = [
-    ['Website Management', ['website.edit', 'website.publish']], ['Service Management', ['services.manage', 'pricing.manage']], ['Customer Management', ['customers.view']],
+    ['Website Management', ['website.edit', 'website.publish']], ['Customer Management', ['customers.view']],
     ['Agent Management', ['agents.review']], ['Agent Applications', ['agents.review']], ['Document Management', ['documents.send']], ['Notifications', ['notifications.send']],
     ['Payments & Finance', ['finance.view']], ['Activity Monitoring', ['audit.view']], ['Reports', ['reports.view']], ['Administrators & Permissions', ['admins.manage']], ['Settings', ['settings.manage']]
   ];
@@ -17,7 +18,7 @@
     if (!ctx) { await sb.auth.signOut(); try { sessionStorage.clear(); } catch (_) {} location.replace('/admin/login'); return null; }
     var perms = ctx.permissions || [], can = function (p) { return perms.indexOf(p) >= 0; };
     var nav = h('nav', { 'aria-label': 'Administration' });
-    LIVE.forEach(function (i) { if (!i[3] || can(i[3])) nav.append(h('a', { href: i[2], class: 'nv' + (i[0] === opts.page ? ' on' : ''), 'aria-current': i[0] === opts.page ? 'page' : null }, i[1])); });
+    LIVE.forEach(function (i) { if (!i[3] || i[3].some(can)) nav.append(h('a', { href: i[2], class: 'nv' + (i[0] === opts.page ? ' on' : ''), 'aria-current': i[0] === opts.page ? 'page' : null }, i[1])); });
     var soon = SOON.filter(function (i) { return i[1].some(can); });
     if (soon.length) { nav.append(h('div', { class: 'nvh' }, 'Coming in the next steps')); soon.forEach(function (i) { nav.append(h('div', { class: 'nv soon', 'aria-disabled': 'true' }, i[0])); }); }
     var side = h('aside', { class: 'sb', id: 'sb' }, h('img', { class: 'logo', src: '/admin/logo.png', alt: 'Veripoint Technologies' }), nav,
