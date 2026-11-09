@@ -4,11 +4,12 @@
   var LIVE = [
     ['dashboard', 'Dashboard', '/admin/dashboard', null],
     ['applications', 'Service Applications', '/admin/applications', ['applications.view']],
-    ['services', 'Service Management', '/admin/services', ['services.manage', 'pricing.manage']]
+    ['services', 'Service Management', '/admin/services', ['services.manage', 'pricing.manage']],
+    ['agents', 'Agent Applications', '/admin/agents', ['agents.review']]
   ];
   var SOON = [
     ['Website Management', ['website.edit', 'website.publish']], ['Customer Management', ['customers.view']],
-    ['Agent Management', ['agents.review']], ['Agent Applications', ['agents.review']], ['Document Management', ['documents.send']], ['Notifications', ['notifications.send']],
+    ['Document Management', ['documents.send']], ['Notifications', ['notifications.send']],
     ['Payments & Finance', ['finance.view']], ['Activity Monitoring', ['audit.view']], ['Reports', ['reports.view']], ['Administrators & Permissions', ['admins.manage']], ['Settings', ['settings.manage']]
   ];
   async function boot(opts) {
