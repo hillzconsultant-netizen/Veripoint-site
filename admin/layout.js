@@ -6,10 +6,11 @@
     ['applications', 'Service Applications', '/admin/applications', ['applications.view']],
     ['services', 'Service Management', '/admin/services', ['services.manage', 'pricing.manage']],
     ['agents', 'Agent Applications', '/admin/agents', ['agents.review']],
+    ['customers', 'Customer Management', '/admin/customers', ['customers.view']],
     ['activity', 'Activity Monitoring', '/admin/activity', ['audit.view']]
   ];
   var SOON = [
-    ['Website Management', ['website.edit', 'website.publish']], ['Customer Management', ['customers.view']],
+    ['Website Management', ['website.edit', 'website.publish']], 
     ['Document Management', ['documents.send']], ['Notifications', ['notifications.send']],
     ['Payments & Finance', ['finance.view']], ['Reports', ['reports.view']], ['Administrators & Permissions', ['admins.manage']], ['Settings', ['settings.manage']]
   ];
