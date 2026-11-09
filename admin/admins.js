@@ -6,7 +6,7 @@
     var main = L.main;
     if (!L.can('admins.manage')) { main.append(h('div', { class: 'card' }, 'You do not have permission to manage administrators.')); return; }
     var isSuper = L.ctx.tier === 'super_admin', body = h('tbody'), msg = h('div', { class: 'err', role: 'alert' }), data = null;
-    main.append(h('h1', {}, 'Administrators & permissions'), h('p', { class: 'sub' }, 'See who has access to this panel and what each person may do. Adding or deactivating administrators comes in the next part.'), msg,
+    main.append(h('h1', {}, 'Administrators & permissions'), h('p', { class: 'sub' }, 'See who has access to this panel and what each person may do. Adding new administrators comes in the next part.'), msg,
       h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, ['Name', 'Level', 'Status', 'Permissions', 'Last sign-in'].map(function (c) { return h('th', {}, c); }))), body)));
     async function load() {
       msg.textContent = '';
@@ -52,6 +52,19 @@
         s.append(h('div', { class: 'row' }, sv), m);
       }
       dr.append(s);
+      var targetManage = a.permissions.indexOf('admins.manage') >= 0;
+      if (!self && (isSuper || (a.tier !== 'super_admin' && !targetManage))) {
+        var s2 = h('div', { class: 'sec' }, h('h3', {}, 'Access')), m2 = h('div', { role: 'alert' }), to = !a.active, label = to ? 'Reactivate administrator' : 'Deactivate administrator';
+        s2.append(h('p', { class: 'sub', style: 'margin:0 0 8px' }, to ? 'This administrator is inactive and cannot use the admin panel.' : 'Deactivating takes effect immediately: this person can no longer use the admin panel. Their history stays in the activity log.'));
+        var ab = h('button', { class: 'b ' + (to ? 'p' : 's'), type: 'button' }, label);
+        ab.addEventListener('click', async function () {
+          if (!window.confirm(label + ' — ' + (a.name || a.email) + '?')) return;
+          ab.disabled = true; m2.textContent = '';
+          try { await rpc('admin_set_admin_active', { p_user: a.id, p_active: to }); closeDetail(); load(); }
+          catch (e) { m2.className = 'err'; m2.textContent = e.message; ab.disabled = false; }
+        });
+        s2.append(h('div', { class: 'row' }, ab), m2); dr.append(s2);
+      }
     }
     load();
   })();
