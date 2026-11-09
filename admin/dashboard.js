@@ -1,28 +1,17 @@
 (function () {
-  var sb = VP.sb, $ = VP.$;
-  var TIER = { super_admin: 'Super Admin', admin: 'Admin', staff: 'Staff' };
-  function text(el, t) { el.textContent = t; }
-  async function guard() {
-    var s = await sb.auth.getSession();
-    if (!s.data.session) { location.replace('/admin/login'); return null; }
-    var c = await VP.ctx();
-    if (!c) { await sb.auth.signOut(); try { sessionStorage.clear(); } catch (_) {} location.replace('/admin/login'); return null; }
-    return { c: c, email: s.data.session.user.email };
-  }
+  var VP = window.VP, h = VP.h;
   (async function () {
-    var g = await guard(); if (!g) return;
-    text($('#who'), g.email); text($('#tier'), TIER[g.c.tier] || g.c.tier);
-    text($('#hello'), 'Welcome' + (g.c.full_name ? ', ' + g.c.full_name : '') + '.');
-    text($('#idle'), String(VP_CONFIG.idleMinutes || 30));
-    var box = $('#perms');
-    (g.c.permissions || []).forEach(function (p) { var s = document.createElement('span'); s.className = 'chip'; s.textContent = p; box.appendChild(s); });
-    if (!(g.c.permissions || []).length) text(box, 'No permissions assigned yet. Ask the Super Admin.');
-    var r = await sb.from('services').select('id', { count: 'exact', head: true });
-    text($('#n-svc'), r.error ? 'n/a' : String(r.count));
-    $('#gate').hidden = true; $('#app').hidden = false;
-    $('#out').onclick = function () { VP.signOutTo('logout'); };
-    VP.idle(function () { VP.signOutTo('idle_timeout'); });
-    setInterval(async function () { if (!(await VP.ctx())) { await sb.auth.signOut(); location.replace('/admin/login'); } }, 300000);
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT' && !VP.leaving) location.replace('/admin/login'); });
+    var L = await VPL.boot({ page: 'dashboard', title: 'Dashboard' }); if (!L) return;
+    var c = L.ctx, n = h('div', { class: 'big' }, '…');
+    var chips = h('div', { class: 'chips' }, (c.permissions || []).map(function (p) { return h('span', { class: 'chip' }, p); }));
+    if (!(c.permissions || []).length) chips.textContent = 'No permissions assigned yet. Ask the Super Admin.';
+    L.main.append(h('h1', {}, 'Dashboard'), h('p', { class: 'sub' }, 'Welcome' + (c.full_name ? ', ' + c.full_name : '') + '.'),
+      h('div', { class: 'grid' },
+        h('div', { class: 'card' }, h('h3', {}, 'Services in catalogue'), n, h('div', { class: 'sub', style: 'margin:4px 0 0' }, 'Read live from the database')),
+        h('div', { class: 'card' }, h('h3', {}, 'Session'), h('div', { class: 'sub', style: 'margin:0' }, 'Signed in with two-step verification. You are signed out after ' + (VP_CONFIG.idleMinutes || 30) + ' minutes of inactivity or when you close this tab.'))),
+      h('div', { class: 'card' }, h('h3', {}, 'Your permissions'), chips),
+      h('div', { class: 'card' }, h('h3', {}, 'Where to start'), h('p', { class: 'sub', style: 'margin:0' }, L.can('applications.view') ? 'Open Service Applications in the menu to see submitted applications, update their status and send completed documents to customers.' : 'Your account has no application permissions yet. Ask the Super Admin.')));
+    var r = await VP.sb.from('services').select('id', { count: 'exact', head: true });
+    n.textContent = r.error ? 'n/a' : String(r.count);
   })();
 })();
