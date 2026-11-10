@@ -7,7 +7,13 @@
   var OKTYPES = ['application/pdf', 'image/jpeg', 'image/png'], MAXB = 26214400;
   var badge = function (s, label) { return h('span', { class: 'st ' + s }, label || SL[s] || String(s).replace(/_/g, ' ')); };
   var size = function (n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
-  var pretty = function (v) { return v == null || v === '' ? '—' : Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : typeof v === 'object' ? JSON.stringify(v) : String(v); };
+  var pretty = function (v) {
+    if (v == null || v === '') return '—';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+    if (Array.isArray(v)) return v.every(function (x) { return x == null || typeof x !== 'object'; }) ? v.join(', ') : v.map(function (x) { return pretty(x); }).join('\n\n');
+    if (typeof v === 'object') return Object.keys(v).map(function (k) { var x = v[k]; return k + ': ' + (x != null && typeof x === 'object' ? pretty(x).replace(/\n+/g, '; ') : (x === '' || x == null ? '—' : String(x))); }).join('\n');
+    return String(v);
+  };
 
   (async function () {
     var L = await VPL.boot({ page: 'applications', title: 'Service applications' }); if (!L) return;
@@ -119,7 +125,7 @@
       var s5 = section('Application answers'), snap = Array.isArray(d.form_snapshot) ? d.form_snapshot : [], lab = {};
       snap.forEach(function (f) { if (f && f.id) lab[f.id] = f.label || f.id; });
       var keys = Object.keys(d.form_data || {});
-      s5.append(keys.length ? h('dl', { class: 'kv' }, keys.map(function (k) { return [h('dt', {}, lab[k] || k.replace(/[_-]+/g, ' ')), h('dd', {}, pretty(d.form_data[k]))]; })) : h('p', { class: 'sub', style: 'margin:0' }, 'No answers were saved with this application.'));
+      s5.append(keys.length ? h('dl', { class: 'kv' }, keys.map(function (k) { return [h('dt', {}, lab[k] || k.replace(/[_-]+/g, ' ')), h('dd', { style: 'white-space:pre-line;overflow-wrap:anywhere' }, pretty(d.form_data[k]))]; })) : h('p', { class: 'sub', style: 'margin:0' }, 'No answers were saved with this application.'));
       dr.append(s5);
 
       var s6 = section('Documents uploaded by the customer');
