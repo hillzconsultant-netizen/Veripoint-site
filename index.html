@@ -151,7 +151,7 @@ input[type=checkbox]:checked{background:var(--bl);border-color:var(--bl);animati
 
 <section class="sc" id="dash"><div id="dsl"></div></section>
 <section class="sc" id="apply"><div class="w sec"><div class="mt" id="pt"></div><div class="pg" id="pgb"></div><div id="wz"></div><div class="row" style="margin-top:14px"><button class="btn g" onclick="mv(-1)">Back</button><button class="btn p" id="nx" onclick="mv(1)">Next</button></div></div></section>
-<section class="sc" id="done"><div class="cn"><div class="bx"><h2>Application submitted</h2><p class="mt">Prototype demonstration only: nothing was sent or stored.</p><div id="dr"></div><div class="row"><button class="btn p" onclick="go('orders')">View my applications</button><button class="btn g" onclick="dsh()">Back to services</button></div></div></div></section>
+<section class="sc" id="done"><div class="cn"><div class="bx"><h2>Application submitted</h2><p class="mt">Your application has been received and saved. Our team will review it. Test version: attached files are not saved yet.</p><div id="dr"></div><div class="row"><button class="btn p" onclick="go('orders')">View my applications</button><button class="btn g" onclick="dsh()">Back to services</button></div></div></div></section>
 <section class="sc" id="orders"><div class="w sec"><h2>My applications</h2><div id="ol" class="mt">No applications yet.</div></div></section>
 <section class="sc" id="policy"><div class="w sec pol" style="max-width:820px"><button class="btn g" onclick="go(prev)">Back</button><h1 id="pn2" style="font-size:clamp(28px,4vw,40px);margin:18px 0 6px"></h1><div id="pb"></div></div></section>
 </main>
@@ -699,9 +699,40 @@ else if(k==='rev'){return sub()}
 else{const c=$('#f-'+k);for(const e of c.querySelectorAll('input,select,textarea')){if(e.closest('[hidden]'))continue;if(!e.checkValidity()){e.reportValidity();return}}
 if(k==='tm'&&c.querySelector('[name="Mark type"]').value!=='Word'&&!c.querySelector('[name^="Logo artwork"]').files.length){alert('Logo artwork is required for Device or Combined marks.');return}}
 qi++;sh()}
-function rv(){const l=lines(),t=tot();$('#rev').innerHTML='<h2>Review your order</h2><p class="mt">Every form below is complete. Each service keeps its own record.</p><table>'+l.map(x=>`<tr><td>${x.n}<div class="mt">${x.t||''}</div></td><td>${x.a===null?'Pending':N(x.a)}</td></tr>`).join('')+`<tr><td><b>${t.e?'Estimated total':'Total'}</b></td><td><b>${N(t.s)}</b></td></tr></table><p class="mt">${t.e?'Estimated or quoted fees are confirmed by our team before any payment is taken.':''} Payment is not live in this prototype.</p><label style="font-weight:500"><input type="checkbox" id="pc">I have read the <a href="#" onclick="pl('privacy');return false">Privacy Policy</a> and agree that Veripoint Technologies may process the personal and identity information and documents I have provided to handle this application.</label><div class="er" id="pe"></div>`}
-async function sub(){if(!$('#pc').checked){$('#pe').textContent='Please confirm the privacy acknowledgement to submit.';return}const nb=$('#nx');nb.disabled=true;nb.textContent='Submitting…';await new Promise(r=>setTimeout(r,700));nb.disabled=false;nb.textContent='Submit application';const r='VP-'+Math.random().toString(36).slice(2,8).toUpperCase(),ap=ids().map((k,i)=>({k,ref:r+'-'+(i+1),n:S[k].n,st:'Pending'}));orders.push({r,ap,by:me&&me.email,d:new Date().toLocaleDateString()});$('#dr').innerHTML=`<p>Order <b>${r}</b></p><table>`+ap.map(a=>`<tr><td>${a.n}</td><td>${a.ref}</td></tr>`).join('')+'</table><br>';sel=new Set();bun=null;tcs=new Set();$('#wz').innerHTML='';go('done')}
-function ro(){const m=orders.filter(o=>me&&o.by===me.email);$('#ol').innerHTML=!m.length?'No applications yet.':m.map(o=>`<div class="card" style="margin-top:12px"><b>${o.r}</b><span class="bd">${o.d}</span><table>`+o.ap.map(a=>`<tr><td>${a.n}<div class="mt">${a.ref}</div>${rvCtl(a)}</td><td><span class="bd">${a.st||'Pending'}</span></td></tr>`).join('')+'</table></div>').join('')}
+function rv(){const l=lines(),t=tot();$('#rev').innerHTML='<h2>Review your order</h2><p class="mt">Every form below is complete. Each service keeps its own record.</p><table>'+l.map(x=>`<tr><td>${x.n}<div class="mt">${x.t||''}</div></td><td>${x.a===null?'Pending':N(x.a)}</td></tr>`).join('')+`<tr><td><b>${t.e?'Estimated total':'Total'}</b></td><td><b>${N(t.s)}</b></td></tr></table><p class="mt">${t.e?'Estimated or quoted fees are confirmed by our team before any payment is taken.':''} Payment is not live yet. <b>Test version: files you attach are not saved yet, so please use fake details only.</b></p><label style="font-weight:500"><input type="checkbox" id="pc">I have read the <a href="#" onclick="pl('privacy');return false">Privacy Policy</a> and agree that Veripoint Technologies may process the personal and identity information and documents I have provided to handle this application.</label><div class="er" id="pe"></div>`}
+function collect(k){const c=$('#f-'+k),o={},files=[];
+c.querySelectorAll('fieldset').forEach(fs=>{const t=((fs.querySelector('h3')||{}).textContent||'Section').trim(),rows=[];
+fs.querySelectorAll('.rb').forEach(b=>{const r={};b.querySelectorAll('label').forEach(lb=>{const i=lb.querySelector('input,select,textarea');if(!i||i.closest('[hidden]'))return;
+if(i.type==='file'){if(i.files&&i.files.length)files.push({section:t,field:i.name,file:i.files[0].name});return}
+if(i.type==='checkbox'){r[lb.textContent.trim()]=i.checked?'Yes':'No';return}
+const v=(i.value||'').trim();if(v)r[(i.name||lb.textContent).replace(/\*$/,'').trim()]=v});
+if(Object.keys(r).length)rows.push(r)});
+if(rows.length)o[t]=rows.length===1?rows[0]:rows});
+if(k==='tm')o['Trademark classes']=[...tcs].map(String);
+if(files.length)o['Files not uploaded yet (test version)']=files;
+return o}
+async function sub(){const er=$('#pe');if(!$('#pc').checked){er.textContent='Please confirm the privacy acknowledgement to submit.';return}
+const nb=$('#nx');nb.disabled=true;nb.textContent='Submitting…';er.textContent='';
+const fail=m=>{er.textContent=m;nb.disabled=false;nb.textContent='Submit application'};
+try{if(!sb)return fail('Ordering is temporarily unavailable. Please try again later.');
+const ss=await sb.auth.getSession(),tok=ss.data&&ss.data.session&&ss.data.session.access_token;if(!tok)return fail('Please sign in again to submit.');
+const items=ids().map(k=>{const it={code:k,form_data:collect(k)};
+if(MU[k]){const i=$('#f-'+k+' [name="'+MU[k]+'"]');it.quantity=Math.max(1,Math.floor(+(i&&i.value)||1))}
+if(k==='tm')it.classes=bun?1:tcs.size;
+if(k==='scuml'){const v=($('#f-scuml [name=Sector]')||{}).value;it.option=v==='Other'?'Other':v==='Oil & gas / other B2B'?'Oil and gas / applicable B2B':'Standard'}
+return it});
+const payload={privacy_version:'priv-v1',marketing:false,items};
+if(bun){const b=(window.DBB||[]).find(x=>x.name===B[bun].n);payload.bundle=b?b.code:bun}
+const res=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/functions/v1/create-order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:'sb_publishable_ir3Zjv-fOjiembeHWPIgIA_icnN0iav'},body:JSON.stringify(payload)});
+const out=await res.json().catch(()=>({}));
+if(!res.ok)return fail(out.error||'We could not submit your application. Please try again.');
+nb.disabled=false;nb.textContent='Submit application';
+$('#dr').innerHTML=`<p>Order <b>${esc(out.reference)}</b></p><table>`+(out.items||[]).map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.reference)}</td></tr>`).join('')+'</table>'+(out.total_charged!=null?`<p class="mt">${out.has_unpriced_items?'Estimated total':'Total'}: <b>${N(out.total_charged)}</b>${out.has_unpriced_items?' (some fees will be confirmed by our team)':''}</p>`:'')+'<br>';
+sel=new Set();bun=null;tcs=new Set();$('#wz').innerHTML='';go('done')}catch(x){fail('We could not reach the server. Please check your connection and try again.')}}
+const OS={pending:'Pending',under_review:'Under review',processing:'Processing',awaiting_customer_info:'We need more information',approved:'Approved',completed:'Completed',rejected:'Rejected'};
+async function ro(){const el=$('#ol');if(!sb||!me){el.textContent='No applications yet.';return}el.textContent='Loading…';
+try{const{data,error}=await sb.from('orders').select('reference,created_at,bundle_name,order_items(reference,service_name,status)').order('created_at',{ascending:false});if(error)throw error;
+el.innerHTML=!data.length?'No applications yet.':data.map(o=>`<div class="card" style="margin-top:12px"><b>${esc(o.reference)}</b><span class="bd">${new Date(o.created_at).toLocaleDateString()}</span>`+(o.bundle_name?`<div class="mt">${esc(o.bundle_name)}</div>`:'')+'<table>'+(o.order_items||[]).map(a=>`<tr><td>${esc(a.service_name)}<div class="mt">${esc(a.reference)}</div></td><td><span class="bd">${OS[a.status]||esc(String(a.status).replace(/_/g,' '))}</span></td></tr>`).join('')+'</table></div>').join('')}catch(e){el.textContent='We could not load your applications. Please try again.'}}
 
 function ob(){const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}}),{threshold:.12});$$('.rv').forEach(e=>o.observe(e))}
 const hl=[...document.querySelectorAll('#hs li')];let hi=0;setInterval(()=>{if(hi>hl.length){hl.forEach(l=>l.classList.remove('d'));hi=0}else{if(hl[hi])hl[hi].classList.add('d');hi++}},1300);
@@ -928,7 +959,7 @@ if(ev==='INITIAL_SESSION'&&session&&!REC&&!me){const r=await estab(session);if(r
 /* Live prices from the Veripoint database. If anything fails, the built-in prices above stay in use. */
 (async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
 const r=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/rest/v1/rpc/public_catalog',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_ir3Zjv-fOjiembeHWPIgIA_icnN0iav'},body:'{}',signal:c.signal});
-clearTimeout(t);if(!r.ok)return;const d=await r.json();let ch=0;const ok=v=>typeof v==='number'&&isFinite(v)&&v>0;
+clearTimeout(t);if(!r.ok)return;const d=await r.json();window.DBB=d.bundles||[];let ch=0;const ok=v=>typeof v==='number'&&isFinite(v)&&v>0;
 (d.services||[]).forEach(x=>{const e=S[x.code],v=Number(x.price);if(e&&ok(v)&&e.p!==v){e.p=v;ch=1}});
 (d.bundles||[]).forEach(x=>{const k=B[x.code]?x.code:Object.keys(B).find(i=>B[i].n===x.name),v=Number(x.price);if(k&&ok(v)&&B[k].p!==v){B[k].p=v;ch=1}});
 if(ch)cards()}catch(e){}})();
