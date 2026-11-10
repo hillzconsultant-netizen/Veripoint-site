@@ -905,6 +905,13 @@ el.innerHTML=`<h2 style="margin-top:32px">Orders and reviews (prototype demonstr
 +(it.length?it.map(({o,a})=>`<div class="card" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center"><div><b>${esc(a.n)}</b><div class="mt">${a.ref} · ${esc(o.by||'')}</div></div><select aria-label="Status of ${a.ref}" onchange="jst('${a.ref}',this.value)">${op(a.st||'Pending')}</select></div>`).join(''):'<div class="card mt">No applications submitted in this session.</div>')
 +'<h3 style="margin-top:24px">Reviews</h3>'+(RV.length?RV.map(r=>`<div class="card" style="margin-top:8px"><div class="tv-h">${av(r)}<div><b>${esc(r.name)}</b> <span class="bd">${r.st}</span>${r.feat?' <span class="bd b">Featured</span>':''}<div class="mt">${esc(r.svc)} · ${r.ref} · ${dt(r.at)}</div></div></div><div style="margin:8px 0">${stH(r.rate)}</div><p style="overflow-wrap:anywhere">${esc(r.txt)}</p><div class="mt">Consent to public display given ${dt(r.consent)} · ${lkN(r.id)} likes · ${pubCm(r.id).length} approved comments</div><div class="row" style="margin-top:8px">${b('Approve',`rvS(${r.id},'Approved')`)}${b('Reject',`rvS(${r.id},'Rejected')`)}${b('Hide',`rvS(${r.id},'Hidden')`)}${b(r.feat?'Unfeature':'Feature on home and login',`rvF(${r.id})`,r.st==='Approved'?'':'disabled')}${b('Delete (spam/abuse)',`rvX(${r.id})`)}</div></div>`).join(''):'<div class="card mt">No reviews submitted yet.</div>')
 +'<h3 style="margin-top:24px">Comments</h3>'+(RCM.length?RCM.map(c=>`<div class="card" style="margin-top:8px"><b>${esc(c.name)}</b> <span class="bd">${c.st}</span><div class="mt">On review #${c.rid} · ${dt(c.at)}</div><p style="overflow-wrap:anywhere">${esc(c.txt)}</p><div class="row">${b('Approve',`cmS(${c.id},'Approved')`)}${b('Remove',`cmS(${c.id},'Removed')`)}</div></div>`).join(''):'<div class="card mt">No comments yet.</div>')}
+/* Live prices from the Veripoint database. If anything fails, the built-in prices above stay in use. */
+(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+const r=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/rest/v1/rpc/public_catalog',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_ir3Zjv-fOjiembeHWPIgIA_icnN0iav'},body:'{}',signal:c.signal});
+clearTimeout(t);if(!r.ok)return;const d=await r.json();let ch=0;const ok=v=>typeof v==='number'&&isFinite(v)&&v>0;
+(d.services||[]).forEach(x=>{const e=S[x.code],v=Number(x.price);if(e&&ok(v)&&e.p!==v){e.p=v;ch=1}});
+(d.bundles||[]).forEach(x=>{const k=B[x.code]?x.code:Object.keys(B).find(i=>B[i].n===x.name),v=Number(x.price);if(k&&ok(v)&&B[k].p!==v){B[k].p=v;ch=1}});
+if(ch)cards()}catch(e){}})();
 rvRender();
 hd();
 </script>
