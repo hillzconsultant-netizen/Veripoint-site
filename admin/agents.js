@@ -78,7 +78,16 @@
       dr.append(s1);
       var s2 = section('Why they want to be an agent'); s2.append(h('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere' }, dash(a.motivation))); dr.append(s2);
       var s3 = section('Next of kin'); s3.append(kv([['Name', dash(a.nok_name)], ['Relationship', dash(a.nok_relationship)], ['Phone', dash(a.nok_phone)], ['Address', dash(a.nok_address)]])); dr.append(s3);
-      if (d.files.length) { var sf = section('Other files'); d.files.forEach(function (f) { sf.append(h('div', { class: 'li' }, dash(f.label), h('div', { class: 'm' }, when(f.created_at)))); }); dr.append(sf); }
+      if (d.files.length) { var sf = section('Documents from the applicant'); d.files.forEach(function (f) {
+        var vb = h('button', { class: 'b s', type: 'button', style: 'margin-top:6px' }, 'View');
+        vb.addEventListener('click', async function () {
+          var w = window.open('about:blank', '_blank');
+          var r = await sb.storage.from('agent-files').createSignedUrl(f.storage_path, 300);
+          if (r.error || !r.data) { if (w) w.close(); window.alert('Could not open this file.'); return; }
+          if (w) w.location.href = r.data.signedUrl; else window.location.href = r.data.signedUrl;
+        });
+        sf.append(h('div', { class: 'li' }, dash(f.label), h('div', { class: 'm' }, when(f.created_at)), vb));
+      }); dr.append(sf); }
 
       var s4 = section('Decision');
       if (a.decision_note || a.decided_at) s4.append(h('p', { class: 'sub', style: 'margin:0 0 8px' }, (a.decided_by_name ? a.decided_by_name + ' · ' : '') + when(a.decided_at) + (a.decision_note ? ' · ' + a.decision_note : '')));
