@@ -910,8 +910,23 @@ const out=await res.json().catch(()=>({}));
 if(!res.ok)return fail(out.error||'We could not submit your application. Please try again.');
 agPhoto=null;agFor='';$('#agbody').innerHTML='';agFresh=out.reference||'';me={email:me.email,role:'agent',ok:false};user=0;hd();go('agentstatus')}catch(x){fail('We could not reach the server. Please check your connection and try again.')}}
 const AGS={pending_approval:'Pending Approval',under_review:'Under Review',additional_information_required:'Additional Information Required',approved:'Approved',rejected:'Rejected',suspended:'Suspended'};
-async function agRe(){const t=$('#agr'),e=$('#agre'),m=t.value.trim();if(m.length<3){e.textContent='Please write your reply.';return}
-e.textContent='';$('#agrb').disabled=true;try{const r=await sb.rpc('agent_respond',{p_message:m});if(r.error)throw r.error;ags()}catch(x){e.textContent='We could not send your reply. Please try again.';$('#agrb').disabled=false}}
+async function agRe(){const t=$('#agr'),e=$('#agre'),m=t.value.trim(),fl=[...($('#agf').files||[])],bt=$('#agrb'),up=[];
+if(!m&&!fl.length){e.textContent='Write a reply or attach a file first.';return}
+if(fl.length>5){e.textContent='You can attach up to 5 files.';return}
+e.textContent='';bt.disabled=true;bt.textContent='Sending…';
+const fail=x=>{e.textContent=x;bt.disabled=false;bt.textContent='Send reply'};
+try{const ss=await sb.auth.getSession(),uid=ss.data&&ss.data.session&&ss.data.session.user.id;if(!uid)return fail('Please sign in again.');
+const files=[];
+for(let f of fl){if(!f.size)return fail('The file '+f.name+' is empty.');
+if(await sniff(f)==='pdf'){if(f.size>5e6)return fail(f.name+' is too large. The limit is 5 MB.')}else{try{f=(await imgProc(f,2000,0)).file}catch(x){return fail(f.name+': '+x.message)}if(f.size>5e6)return fail(f.name+' is too large. The limit is 5 MB.')}
+files.push(f)}
+for(const f of files){const path=uid+'/reply-'+crypto.randomUUID()+'-'+f.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80);
+const u=await sb.storage.from('agent-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+if(u.error){if(up.length)await sb.storage.from('agent-files').remove(up.map(x=>x.path));return fail('A file could not be uploaded. Please try again.')}
+up.push({path,label:f.name.replace(/\.[^.]*$/,'').slice(0,100)})}
+const r=await sb.rpc('agent_respond_with_files',{p_message:m,p_files:up});
+if(r.error){if(up.length)await sb.storage.from('agent-files').remove(up.map(x=>x.path));return fail(r.error.message&&r.error.message.length<160?r.error.message:'We could not send your reply. Please try again.')}
+ags()}catch(x){fail('We could not send your reply. Please try again.')}}
 async function ags(){const b=$('#agb');if(!me||me.role!=='agent'||!sb){b.innerHTML='';return}
 b.innerHTML='<p class="mt">Loading your application…</p>';
 try{const r=await sb.from('agent_applications').select('id,reference,status,full_name,submitted_at,decision_note').maybeSingle();if(r.error)throw r.error;const a=r.data;
@@ -920,7 +935,7 @@ const st=AGS[a.status]||String(a.status).replace(/_/g,' '),fr=agFresh&&agFresh==
 if(a.status==='approved'&&!me.ok){const ss=await sb.auth.getSession(),e2=ss.data&&ss.data.session?await estab(ss.data.session):null;if(e2&&e2.ok){me.ok=true;user=1;hd();cards()}}
 let ev=[];try{const q=await sb.from('agent_application_events').select('to_status,note,at,actor_role').eq('application_id',a.id).order('at',{ascending:false});if(!q.error)ev=q.data||[]}catch(x){}
 let h=fr?'<div class="card agc" style="margin-bottom:14px"><b>Application submitted.</b> Veripoint will review it and you will see the result here.</div>':'';
-if(['pending_approval','under_review','additional_information_required'].includes(a.status))h+=`<div class="card pnd" style="margin-bottom:14px"><h3>Application Pending Approval</h3><b>Application Under Review — Awaiting Approval</b><p>You cannot select services or see agent prices until Veripoint approves your application. You can sign out and sign back in at any time to check your status.</p>${a.status==='additional_information_required'?`<p><b>Note from Veripoint:</b> ${esc(a.decision_note||(ev[0]&&ev[0].note)||'Please reply below.')}</p><label for="agr" style="margin-top:8px">Your reply</label><textarea id="agr" rows="3" maxlength="1000"></textarea><div class="er" id="agre" role="alert"></div><button class="btn p" id="agrb" onclick="agRe()">Send reply</button>`:''}</div>`;
+if(['pending_approval','under_review','additional_information_required'].includes(a.status))h+=`<div class="card pnd" style="margin-bottom:14px"><h3>Application Pending Approval</h3><b>Application Under Review — Awaiting Approval</b><p>You cannot select services or see agent prices until Veripoint approves your application. You can sign out and sign back in at any time to check your status.</p>${a.status==='additional_information_required'?`<p><b>Note from Veripoint:</b> ${esc(a.decision_note||(ev[0]&&ev[0].note)||'Please reply below.')}</p><label for="agr" style="margin-top:8px">Your reply</label><textarea id="agr" rows="3" maxlength="1000"></textarea><label for="agf" style="margin-top:10px">Attach documents (optional)</label><input type="file" id="agf" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,image/*,application/pdf" style="max-width:100%"><div class="mt">Up to 5 files. PDFs up to 5 MB; photos are resized automatically. For example, your NIN slip.</div><div class="er" id="agre" role="alert"></div><button class="btn p" id="agrb" onclick="agRe()">Send reply</button>`:''}</div>`;
 else if(a.status==='approved')h+=me.ok?'<div class="card agc" style="margin-bottom:14px"><h3 style="font-size:20px">Approved Veripoint Agent</h3><p>You receive 10% off the standard price of every service. The prices below are your agent prices, with the standard price crossed out.</p></div>':'<div class="card agc" style="margin-bottom:14px"><h3 style="font-size:20px">Your application has been approved</h3><p>Please sign out and sign in again through Agent login to open your full Agent Dashboard with agent pricing.</p><button class="btn p" onclick="out()">Sign out</button></div>';
 else if(a.status==='suspended')h+=`<div class="card" style="margin-bottom:14px;border-color:#e6b0aa"><h3 style="font-size:22px;color:#b3261e;margin-bottom:4px">Agent account suspended</h3>${a.decision_note?`<p><b>Note from Veripoint:</b> ${esc(a.decision_note)}</p>`:'<p>Please contact Veripoint support.</p>'}</div>`;
 else h+=`<div class="card" style="margin-bottom:14px;border-color:#e6b0aa"><h3 style="font-size:22px;color:#b3261e;margin-bottom:4px">Application Rejected</h3><p>Your application was not approved.</p>${a.decision_note?`<p><b>Feedback from Veripoint:</b> ${esc(a.decision_note)}</p>`:'<p class="mt">No feedback was provided.</p>'}</div>`;
