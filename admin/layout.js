@@ -8,13 +8,23 @@
     ['agents', 'Agent Applications', '/admin/agents', ['agents.review']],
     ['customers', 'Customer Management', '/admin/customers', ['customers.view']],
     ['admins', 'Administrators & Permissions', '/admin/admins', ['admins.manage']],
+    ['notifications', 'Notifications', '/admin/notifications', null],
     ['activity', 'Activity Monitoring', '/admin/activity', ['audit.view']]
   ];
   var SOON = [
     ['Website Management', ['website.edit', 'website.publish']], 
-    ['Document Management', ['documents.send']], ['Notifications', ['notifications.send']],
+    ['Document Management', ['documents.send']],
     ['Payments & Finance', ['finance.view']], ['Reports', ['reports.view']], ['Settings', ['settings.manage']]
   ];
+  async function unreadCount() {
+    try {
+      var n = await sb.from('admin_notifications').select('id').order('created_at', { ascending: false }).limit(200);
+      var r = await sb.from('admin_notification_reads').select('notification_id');
+      if (n.error || r.error) return 0;
+      var seen = {}; (r.data || []).forEach(function (x) { seen[x.notification_id] = 1; });
+      return (n.data || []).filter(function (x) { return !seen[x.id]; }).length;
+    } catch (_) { return 0; }
+  }
   async function boot(opts) {
     var s = await sb.auth.getSession();
     if (!s.data.session) { location.replace('/admin/login'); return null; }
@@ -28,8 +38,12 @@
     var side = h('aside', { class: 'sb', id: 'sb' }, h('img', { class: 'logo', src: '/admin/logo.png', alt: 'Veripoint Technologies' }), nav,
       h('button', { class: 'b g out', type: 'button', onclick: function () { VP.signOutTo('logout'); } }, 'Sign out'));
     var main = h('main', { class: 'page', id: 'main' });
+    var cnt = h('span', { 'aria-live': 'polite', style: 'position:absolute;top:-7px;right:-7px;background:#d93025;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700', hidden: 'hidden' });
+    var bell = h('a', { href: '/admin/notifications', class: 'b g', style: 'position:relative;margin-right:12px;text-decoration:none', title: 'Notifications', 'aria-label': 'Notifications' }, '\uD83D\uDD14', cnt);
+    async function refreshBell() { var n = await unreadCount(); cnt.textContent = n > 99 ? '99+' : String(n); cnt.hidden = !n; }
+    refreshBell(); setInterval(refreshBell, 60000);
     var top = h('header', { class: 'tb' }, h('button', { class: 'b g menu', type: 'button', 'aria-label': 'Menu', onclick: function () { side.classList.toggle('open'); } }, 'Menu'),
-      h('div', { class: 'ttl' }, opts.title), h('div', { class: 'who' }, h('span', {}, s.data.session.user.email), h('span', { class: 'badge' }, TIER[ctx.tier] || ctx.tier)));
+      h('div', { class: 'ttl' }, opts.title), bell, h('div', { class: 'who' }, h('span', {}, s.data.session.user.email), h('span', { class: 'badge' }, TIER[ctx.tier] || ctx.tier)));
     var root = document.getElementById('root'); root.replaceChildren(h('div', { class: 'app' }, side, h('div', { class: 'mn' }, top, main)));
     document.getElementById('gate').hidden = true; root.hidden = false;
     VP.idle(function () { VP.signOutTo('idle_timeout'); });
