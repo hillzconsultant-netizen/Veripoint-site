@@ -41,7 +41,8 @@
     }
     async function editService(s) {
       var isNew = !s, S = s || { visible: true, agent_available: true, featured: false, active: true, unit: 'flat', is_approximate: false, sort: 0 };
-      var code = h('input', { class: 'in', 'aria-label': 'Service code', value: S.code || '', readonly: !isNew, placeholder: 'e.g. tax_clearance' });
+      var code = h('input', { class: 'in', 'aria-label': 'Service code', value: S.code || '', readonly: !isNew, placeholder: 'e.g. npp or tax_clearance' });
+      code.addEventListener('input', function () { code.value = code.value.toLowerCase().replace(/[^a-z0-9_]+/g, '_'); });
       var name = h('input', { class: 'in', 'aria-label': 'Service name', value: S.name || '', disabled: !cs, maxlength: '120' });
       var desc = h('textarea', { 'aria-label': 'Description', disabled: !cs, maxlength: '1000' }, S.description || '');
       var cat = h('select', { 'aria-label': 'Category', disabled: !cs }, h('option', { value: '' }, 'No category'), data.categories.map(function (c) { return h('option', { value: c.id, selected: c.id === S.category_id }, c.name + (c.active ? '' : ' (hidden)')); }));
@@ -65,11 +66,11 @@
       sb.addEventListener('click', save(sb, m, async function () {
         var p = { name: name.value, description: desc.value, category_id: cat.value || null, est_processing: proc.value, requirements: req.value, visible: vis.get(), agent_available: agt.get(), featured: feat.get(), active: act.get(), sort: sort.value === '' ? 0 : Number(sort.value) };
         var pr = { standard_price: price.value === '' ? null : Number(price.value), unit: unit.value, is_approximate: approx.get(), price_options: opts.length ? opts.filter(function (o) { return o.label.trim(); }).map(function (o) { return { label: o.label.trim(), price: o.price }; }) : null };
-        var payload = {}; if (cs) Object.assign(payload, p); if (cp) Object.assign(payload, pr); if (isNew) payload.code = code.value.trim();
+        var payload = {}; if (cs) Object.assign(payload, p); if (cp) Object.assign(payload, pr); if (isNew) payload.code = code.value.trim().toLowerCase();
         if (!isNew && cp && pr.standard_price !== S.standard_price && !window.confirm('Change the price of "' + S.name + '" from ' + (S.standard_price == null ? 'to be confirmed' : money(S.standard_price)) + ' to ' + (pr.standard_price == null ? 'to be confirmed' : money(pr.standard_price)) + '?\n\nApplications already submitted keep the price they were agreed at.')) return false;
         await rpc('admin_save_service', { p_id: isNew ? null : S.id, p_data: payload });
       }));
-      var nodes = [isNew ? field('Code (cannot be changed later)', code) : field('Code', code), field('Name', name), field('Description', desc), field('Category', cat),
+      var nodes = [isNew ? field('Code (cannot be changed later)', code, 'Lowercase letters, numbers and underscores only, 2 to 30 characters, starting with a letter. For example: npp. Capital letters are converted for you.') : field('Code', code), field('Name', name), field('Description', desc), field('Category', cat),
         h('div', { class: 'sec' }, h('h3', {}, 'Price'), cp ? null : h('div', { class: 'hint' }, 'You need pricing permission to change prices.'), field('Price in naira', price), field('Price type', unit), approx.el,
           h('label', {}, 'Price options (optional, for services priced by choice such as SCUML sectors)'), optBox, cp ? h('button', { class: 'b s', type: 'button', style: 'margin-top:8px', 'aria-label': 'Add price option', onclick: function () { opts.push({ label: '', price: null }); drawOpts(); } }, 'Add price option') : null,
           h('div', { class: 'hint' }, 'Existing applications always keep the price they were agreed at.')),
@@ -104,7 +105,7 @@
       var m = box(), sb = h('button', { class: 'b p', type: 'button' }, isNew ? 'Create package' : 'Save package');
       sb.addEventListener('click', save(sb, m, async function () {
         var payload = {}; if (cs) Object.assign(payload, { name: name.value, description: desc.value, active: act.get(), sort: sort.value === '' ? 0 : Number(sort.value), service_ids: picks.filter(function (x) { return x.c.get(); }).map(function (x) { return x.s.id; }) });
-        if (cp) payload.price = price.value === '' ? null : Number(price.value); if (isNew) payload.code = code.value.trim();
+        if (cp) payload.price = price.value === '' ? null : Number(price.value); if (isNew) payload.code = code.value.trim().toLowerCase();
         if (!isNew && cp && payload.price !== B.price && !window.confirm('Change the package price from ' + money(B.price) + ' to ' + money(payload.price) + '?\n\nApplications already submitted keep their price.')) return false;
         await rpc('admin_save_bundle', { p_id: isNew ? null : B.id, p_data: payload });
       }));
