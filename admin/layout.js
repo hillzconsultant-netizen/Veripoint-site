@@ -9,12 +9,13 @@
     ['customers', 'Customer Management', '/admin/customers', ['customers.view']],
     ['admins', 'Administrators & Permissions', '/admin/admins', ['admins.manage']],
     ['notifications', 'Notifications', '/admin/notifications', null],
+    ['documents', 'Document Management', '/admin/documents', ['documents.review', 'documents.send', 'applications.view']],
     ['payments', 'Payments & Finance', '/admin/payments', ['finance.view']],
     ['activity', 'Activity Monitoring', '/admin/activity', ['audit.view']]
   ];
   var SOON = [
     ['Website Management', ['website.edit', 'website.publish']], 
-    ['Document Management', ['documents.send']],
+   
     ['Reports', ['reports.view']], ['Settings', ['settings.manage']]
   ];
   async function unreadCount() {
