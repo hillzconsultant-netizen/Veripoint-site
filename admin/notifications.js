@@ -1,7 +1,7 @@
 (function () {
   var VP = window.VP, h = VP.h, sb = VP.sb, when = VP.when;
   var KIND = { new_order: 'New order', customer_upload: 'Documents uploaded', document_uploaded: 'Corrected document', new_customer: 'New customer', agent_application: 'Agent application' };
-  var LINK = { order_item: '/admin/applications', order: '/admin/applications', agent_application: '/admin/agents', profile: '/admin/customers', customer: '/admin/customers' };
+  var LINK = { review: '/admin/reviews', payment: '/admin/payments', order_item: '/admin/applications', order: '/admin/applications', agent_application: '/admin/agents', profile: '/admin/customers', customer: '/admin/customers' };
   (async function () {
     var L = await VPL.boot({ page: 'notifications', title: 'Notifications' }); if (!L) return;
     var main = L.main, me = (await sb.auth.getSession()).data.session.user.id, list = h('div', { class: 'card' }), msg = h('div', { class: 'err', role: 'alert' }), info = h('p', { class: 'sub' });
