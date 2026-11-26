@@ -30,19 +30,19 @@
   "rewrites": [
     {
       "source": "/about",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/contact",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/become-an-agent",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/check-status",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
