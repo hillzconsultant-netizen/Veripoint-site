@@ -1,12 +1,48 @@
 {
   "cleanUrls": true,
   "headers": [
-    { "source": "/admin/(.*)", "headers": [
-      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ivlzagkltnzdsxuwjlqy.supabase.co; font-src 'self' data:; connect-src 'self' https://ivlzagkltnzdsxuwjlqy.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
-      { "key": "X-Frame-Options", "value": "DENY" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "no-referrer" },
-      { "key": "Cache-Control", "value": "no-store" }
-    ] }
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ivlzagkltnzdsxuwjlqy.supabase.co; font-src 'self' data:; connect-src 'self' https://ivlzagkltnzdsxuwjlqy.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/become-an-agent",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/check-status",
+      "destination": "/index.html"
+    }
   ]
 }
