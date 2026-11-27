@@ -43,6 +43,18 @@
     {
       "source": "/check-status",
       "destination": "/"
+    },
+    {
+      "source": "/sign-in",
+      "destination": "/"
+    },
+    {
+      "source": "/sign-up",
+      "destination": "/"
+    },
+    {
+      "source": "/agent-login",
+      "destination": "/"
     }
   ]
 }
