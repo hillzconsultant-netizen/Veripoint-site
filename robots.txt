@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /customer/
+Disallow: /agent/
+Disallow: /agent-login
+Disallow: /forgot-password
 
 Sitemap: https://veripoint-site.vercel.app/sitemap.xml

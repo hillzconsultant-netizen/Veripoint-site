@@ -55,6 +55,34 @@
     {
       "source": "/agent-login",
       "destination": "/"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/"
+    },
+    {
+      "source": "/terms",
+      "destination": "/"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/"
+    },
+    {
+      "source": "/refund",
+      "destination": "/"
+    },
+    {
+      "source": "/customer/:path*",
+      "destination": "/"
+    },
+    {
+      "source": "/agent/:path*",
+      "destination": "/"
     }
   ]
 }

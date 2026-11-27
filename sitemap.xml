@@ -5,4 +5,8 @@
   <url><loc>https://veripoint-site.vercel.app/contact</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://veripoint-site.vercel.app/become-an-agent</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://veripoint-site.vercel.app/check-status</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://veripoint-site.vercel.app/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://veripoint-site.vercel.app/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://veripoint-site.vercel.app/cookies</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://veripoint-site.vercel.app/refund</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
