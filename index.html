@@ -1567,10 +1567,31 @@ up.push({path,label:f.name.replace(/\.[^.]*$/,'').slice(0,100)})}
 const r=await sb.rpc('agent_respond_with_files',{p_message:m,p_files:up});
 if(r.error){if(up.length)await sb.storage.from('agent-files').remove(up.map(x=>x.path));return fail(r.error.message&&r.error.message.length<160?r.error.message:'We could not send your reply. Please try again.')}
 ags()}catch(x){fail('We could not send your reply. Please try again.')}}
+const agFD=d=>d.toLocaleDateString('en-NG',{dateStyle:'long'});
+function agRC(end){if(!end)return '';const e=new Date(end);if(isNaN(e))return '';const n=Date.now(),D=864e5,left=(e-n)/D;
+if(left>30)return `<div class="card" style="margin-bottom:14px"><div class="mt">Your agent membership runs until <b>${agFD(e)}</b>.</div></div>`;
+const g=new Date(e.getTime()+14*D);let t,w;
+if(left>=0){t='Time to renew';w=`Your agent membership ends on <b>${agFD(e)}</b>. Renew now for ₦10,000 and your next year starts from that date.`}
+else if(n<=g.getTime()){t='Your membership has ended';w=`Your agent membership ended on <b>${agFD(e)}</b>. You have until <b>${agFD(g)}</b> to renew and keep your agent benefits. Renew for ₦10,000 and your next year continues from the old end date.`}
+else{t='Your membership has expired';w=`Your agent membership ended on <b>${agFD(e)}</b> and the 2 weeks grace period is over. Renew for ₦10,000 to get your agent benefits back. Your new year starts on the day you pay.`}
+return `<div class="card" style="margin-bottom:14px;border-color:#e6b0aa"><h3 style="font-size:22px;margin-bottom:4px">${t}</h3><p>${w}</p><div class="er" id="agrn_e" role="alert"></div><div id="agrn_s"></div><button class="btn p" id="agrn_b" onclick="agRenew()">Renew for ₦10,000</button></div>`}
+async function agRenew(){const b=$('#agrn_b'),e=$('#agrn_e'),s=$('#agrn_s'),t=b.textContent;e.textContent='';b.disabled=true;b.textContent='Please wait…';let ok=false;
+const call=async tok=>{const res=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/functions/v1/agent-renew-start',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:'sb_publishable_ir3Zjv-fOjiembeHWPIgIA_icnN0iav'},body:'{}'});const o=await res.json().catch(()=>({}));o.ok=res.ok;return o};
+const fin=o=>{ok=true;s.innerHTML='<b>✓ Renewed.</b> Your membership now runs until '+agFD(new Date(o.ends_at))+'.';b.hidden=true;setTimeout(ags,2500)};
+try{const ss=await sb.auth.getSession(),tok=ss.data&&ss.data.session&&ss.data.session.access_token;if(!tok){e.textContent='Please sign in again.';return}
+const o=await call(tok);if(!o.ok){e.textContent=o.error||'We could not start the payment. Please try again.';return}
+if(o.done){fin(o);return}
+await agPsLoad();
+await new Promise((res,no)=>{try{new window.PaystackPop().resumeTransaction(o.access_code,{onSuccess:()=>res(),onCancel:()=>no(new Error('cancel')),onError:()=>no(new Error('error'))})}catch(x){no(x)}});
+b.textContent='Confirming payment…';const o2=await call(tok);
+if(o2.ok&&o2.done)fin(o2);else e.textContent=o2.error||'We could not confirm your payment yet. Wait a minute, then click the button again. You will not be charged twice.'}
+catch(x){e.textContent=x&&x.message==='cancel'?'Payment cancelled. You were not charged.':'We could not complete the payment. If money left your account, click the button again to confirm it.'}
+finally{if(!ok){b.textContent=t;b.disabled=false}}}
 async function ags(){const b=$('#agb');if(!me||me.role!=='agent'||!sb){b.innerHTML='';return}
 b.innerHTML='<p class="mt">Loading your application…</p>';
 try{const r=await sb.from('agent_applications').select('id,reference,status,full_name,submitted_at,decision_note').maybeSingle();if(r.error)throw r.error;const a=r.data;
 if(!a){b.innerHTML='<div class="card">No agent application was found for this account.<div style="margin-top:10px"><button class="btn p" onclick="go(\'agentform\')">Apply now</button></div></div>';return}
+let mend=null;try{const q=await sb.from('agent_applications').select('membership_ends_at').eq('id',a.id).maybeSingle();if(!q.error&&q.data)mend=q.data.membership_ends_at}catch(x){}
 const st=AGS[a.status]||String(a.status).replace(/_/g,' '),fr=agFresh&&agFresh===a.reference;agFresh='';
 if(a.status==='approved'&&!me.ok){const ss=await sb.auth.getSession(),e2=ss.data&&ss.data.session?await estab(ss.data.session):null;if(e2&&e2.ok){me.ok=true;user=1;hd();cards()}}
 let ev=[];try{const q=await sb.from('agent_application_events').select('to_status,note,at,actor_role').eq('application_id',a.id).order('at',{ascending:false});if(!q.error)ev=q.data||[]}catch(x){}
@@ -1579,6 +1600,7 @@ if(['pending_approval','under_review','additional_information_required'].include
 else if(a.status==='approved')h+=me.ok?'<div class="card agc" style="margin-bottom:14px"><h3 style="font-size:20px">Approved Verripoint agent</h3><p>You receive 10% off the standard price of every service. The prices below are your agent prices, with the standard price crossed out.</p></div>':'<div class="card agc" style="margin-bottom:14px"><h3 style="font-size:20px">Your application has been approved</h3><p>Please sign out and sign in again through Agent login to open your full Agent Dashboard with agent pricing.</p><button class="btn p" onclick="out()">Sign out</button></div>';
 else if(a.status==='suspended')h+=`<div class="card" style="margin-bottom:14px;border-color:#e6b0aa"><h3 style="font-size:22px;color:#b3261e;margin-bottom:4px">Agent account suspended</h3>${a.decision_note?`<p><b>Note from Verripoint:</b> ${esc(a.decision_note)}</p>`:'<p>Please contact Verripoint support.</p>'}</div>`;
 else h+=`<div class="card" style="margin-bottom:14px;border-color:#e6b0aa"><h3 style="font-size:22px;color:#b3261e;margin-bottom:4px">Application rejected</h3><p>Your application was not approved.</p>${a.decision_note?`<p><b>Feedback from Verripoint:</b> ${esc(a.decision_note)}</p>`:'<p class="mt">No feedback was provided.</p>'}</div>`;
+if(a.status==='approved'&&me.ok)h+=agRC(mend);
 h+=`<div class="card"><div class="mt">Application reference</div><b style="font:600 24px var(--d)">${esc(a.reference)}</b><div class="mt" style="margin-top:4px">${esc(a.full_name||'')} · submitted ${fmt(new Date(a.submitted_at))}</div><div style="margin:12px 0 0">${AGM[st]?bg(st):esc(st)}</div></div>`;
 if(ev.length)h+=`<div class="card" style="margin-top:14px"><b>Status history</b><ul class="stp">${ev.map(e=>`<li class="d"><span>${esc(AGS[e.to_status]||String(e.to_status).replace(/_/g,' '))}<span class="mt" style="display:block;font-weight:400">${fmt(new Date(e.at))}${e.note?' · '+esc(e.note):''}</span></span></li>`).join('')}</ul></div>`;
 h+='<p class="mt" style="margin:14px 0">Approval is decided only by an authorised Verripoint administrator.</p>';b.innerHTML=h}catch(e){b.innerHTML='<div class="card">We could not load your application. Please try again.</div>'}}
