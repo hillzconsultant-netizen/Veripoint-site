@@ -70,11 +70,28 @@
         });
       } else ph.append(h('p', { class: 'sub', style: 'margin:0' }, 'No photograph on file.'));
 
+      function idFile(title, key, label) {
+        var s = section(title), box = h('div', {});
+        s.append(box); dr.append(s);
+        if (!key) { box.append(h('p', { class: 'sub', style: 'margin:0' }, 'Not provided.')); return; }
+        var pdf = /\.pdf$/i.test(key);
+        sb.storage.from('agent-files').createSignedUrl(key, 300).then(function (r) {
+          if (r.error || !r.data) { box.append(h('p', { class: 'sub', style: 'margin:0' }, 'This file could not be opened.')); return; }
+          var url = r.data.signedUrl;
+          if (!pdf) box.append(h('img', { src: url, alt: label + ' of ' + a.full_name, style: 'max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--ln);display:block;margin-bottom:8px' }));
+          box.append(h('a', { class: 'b s', href: url, target: '_blank', rel: 'noopener noreferrer' }, pdf ? 'Open PDF' : 'Open full size'));
+        });
+      }
+      idFile('NIN card', a.nin_object_key, 'NIN card');
+      idFile('Selfie photo', a.selfie_object_key, 'Selfie photo');
+
       var s1 = section('Applicant');
       s1.append(kv([['Full name', a.full_name], ['Email', dash(a.email)], ['Phone', dash(a.phone)], ['Date of birth', dash(a.date_of_birth) + age(a.date_of_birth)],
         ['State of origin', dash(a.state_of_origin)], ['State of residence', dash(a.state_of_residence)], ['Address', dash(a.residential_address)],
         ['Occupation', dash(a.occupation)], ['Education', dash(a.education_level)], ['Languages', dash(a.languages)], ['Submitted', when(a.submitted_at)],
-        ['Privacy policy accepted', when(a.privacy_ack_at) + (a.privacy_ack_version ? ' (version ' + a.privacy_ack_version + ')' : '')], ['Marketing consent', a.marketing_consent ? 'Yes' : 'No']]));
+        ['Privacy policy accepted', when(a.privacy_ack_at) + (a.privacy_ack_version ? ' (version ' + a.privacy_ack_version + ')' : '')], ['Marketing consent', a.marketing_consent ? 'Yes' : 'No'],
+        ['Agent rules agreed', a.rules_ack_at ? when(a.rules_ack_at) + (a.rules_ack_version ? ' (version ' + a.rules_ack_version + ')' : '') : '—'],
+        ['Identity check agreed', a.idcheck_ack_at ? when(a.idcheck_ack_at) + (a.idcheck_ack_version ? ' (version ' + a.idcheck_ack_version + ')' : '') : '—']]));
       dr.append(s1);
       var s2 = section('Why they want to be an agent'); s2.append(h('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere' }, dash(a.motivation))); dr.append(s2);
       var s3 = section('Next of kin'); s3.append(kv([['Name', dash(a.nok_name)], ['Relationship', dash(a.nok_relationship)], ['Phone', dash(a.nok_phone)], ['Address', dash(a.nok_address)]])); dr.append(s3);
