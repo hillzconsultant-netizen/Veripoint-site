@@ -1516,7 +1516,7 @@ const bt=$('#ga_sb'),sum=$('#ga_sum'),fail=m=>{sum.textContent=m;bt.disabled=fal
 bt.disabled=true;bt.textContent='Submitting…';
 try{if(!sb||!agPhoto)return fail('Please upload your passport photograph.');
 const ss=await sb.auth.getSession(),tok=ss.data&&ss.data.session&&ss.data.session.access_token;if(!tok)return fail('Please sign in again to submit.');
-d.privacy_version='priv-v1';d.marketing=$('#ga_mk').checked;
+d.privacy_version='priv-v1';d.rules_version=AGLIVE?'rules-v1-full':'rules-v1-prepayment';d.marketing=$('#ga_mk').checked;
 const fd=new FormData();fd.append('data',JSON.stringify(d));fd.append('photo',agPhoto.f,agPhoto.n);
 const res=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/functions/v1/submit-agent-application',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:'sb_publishable_ir3Zjv-fOjiembeHWPIgIA_icnN0iav'},body:fd});
 const out=await res.json().catch(()=>({}));
