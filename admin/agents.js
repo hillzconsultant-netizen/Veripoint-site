@@ -85,6 +85,25 @@
       idFile('NIN card', a.nin_object_key, 'NIN card');
       idFile('Selfie photo', a.selfie_object_key, 'Selfie photo');
 
+      if (d.payment) {
+        var pm = d.payment, sp = section('Annual fee'), STL = { used: 'Paid', paid: 'Paid (not yet used)', refund_due: 'Refund due', refunded: 'Refunded', initiated: 'Not paid' };
+        var rows = [['Amount', '₦' + (pm.amount_kobo / 100).toLocaleString('en-NG')], ['Status', STL[pm.status] || pm.status], ['Paid', pm.paid_at ? when(pm.paid_at) : '—'], ['Paystack reference', pm.reference]];
+        if (pm.refund_due_at) rows.push(['Refund due since', when(pm.refund_due_at)]);
+        if (pm.refunded_at) rows.push(['Refunded', when(pm.refunded_at)]);
+        sp.append(kv(rows));
+        if (pm.status === 'refund_due') {
+          var rm = h('div', { role: 'alert' }), rb = h('button', { class: 'b p', type: 'button' }, 'Mark as refunded');
+          rb.addEventListener('click', async function () {
+            if (!window.confirm('Have you refunded ₦10,000 to ' + a.full_name + ' in your Paystack dashboard? The applicant will be notified.')) return;
+            rb.disabled = true; rm.className = ''; rm.textContent = '';
+            try { await rpc('admin_mark_fee_refunded', { p_app: a.id }); await refresh(); load(); }
+            catch (e) { rm.className = 'err'; rm.textContent = e.message; rb.disabled = false; }
+          });
+          sp.append(h('p', { class: 'sub', style: 'margin:10px 0 8px' }, 'This application was rejected. Refund ₦10,000 in your Paystack dashboard (Transactions, find the reference above, Refund), within 3 to 5 working days. Then click the button.'), rb, rm);
+        }
+        dr.append(sp);
+      }
+
       var s1 = section('Applicant');
       s1.append(kv([['Full name', a.full_name], ['Email', dash(a.email)], ['Phone', dash(a.phone)], ['Date of birth', dash(a.date_of_birth) + age(a.date_of_birth)],
         ['State of origin', dash(a.state_of_origin)], ['State of residence', dash(a.state_of_residence)], ['Address', dash(a.residential_address)],
