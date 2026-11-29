@@ -6,6 +6,8 @@
   var CL = {}; CATS.forEach(function (c) { CL[c[0]] = c[1]; });
   var OKTYPES = ['application/pdf', 'image/jpeg', 'image/png'], MAXB = 26214400;
   var badge = function (s, label) { return h('span', { class: 'st ' + s }, label || SL[s] || String(s).replace(/_/g, ' ')); };
+  var PAYL = { unpaid: 'Unpaid', pending: 'Payment started', paid: 'Paid', refunded: 'Refunded' }, PAYC = { paid: 'background:#d9f2e3;color:#1b7a43', refunded: 'background:#eceff3;color:#46515f' };
+  var payBadge = function (s) { return h('span', { class: 'st', style: (PAYC[s] || 'background:#fff1d6;color:#8a5a00') + ';padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap' }, PAYL[s] || String(s).replace(/_/g, ' ')); };
   var size = function (n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
   var pretty = function (v) {
     if (v == null || v === '') return '—';
@@ -19,33 +21,34 @@
     var L = await VPL.boot({ page: 'applications', title: 'Service applications' }); if (!L) return;
     var can = L.can, main = L.main;
     if (!can('applications.view')) { main.append(h('div', { class: 'card' }, 'You do not have permission to view applications.')); return; }
-    var st = { status: '', q: '', page: 0, size: 25, total: 0 }, staff = [];
+    var st = { status: '', pay: '', q: '', page: 0, size: 25, total: 0 }, staff = [];
     try { staff = await rpc('admin_staff_list'); } catch (_) {}
 
     var selStatus = h('select', { id: 'f-status', 'aria-label': 'Filter by status' }, h('option', { value: '' }, 'All statuses'), STATUS.map(function (s) { return h('option', { value: s[0] }, s[1]); }));
+    var selPay = h('select', { id: 'f-pay', 'aria-label': 'Filter by payment' }, h('option', { value: '' }, 'All payments'), Object.keys(PAYL).map(function (k) { return h('option', { value: k }, PAYL[k]); }));
     var inQ = h('input', { class: 'in', id: 'f-q', type: 'search', placeholder: 'Reference, customer, email or service', 'aria-label': 'Search applications', style: 'min-width:260px' });
     var body = h('tbody'), info = h('span'), msg = h('div', { class: 'err', role: 'alert' });
     var prev = h('button', { class: 'b s', type: 'button', onclick: function () { st.page--; load(); } }, 'Previous');
     var next = h('button', { class: 'b s', type: 'button', onclick: function () { st.page++; load(); } }, 'Next');
-    function apply() { st.status = selStatus.value; st.q = inQ.value.trim(); st.page = 0; load(); }
-    selStatus.addEventListener('change', apply); inQ.addEventListener('keydown', function (e) { if (e.key === 'Enter') apply(); });
+    function apply() { st.status = selStatus.value; st.pay = selPay.value; st.q = inQ.value.trim(); st.page = 0; load(); }
+    selStatus.addEventListener('change', apply); selPay.addEventListener('change', apply); inQ.addEventListener('keydown', function (e) { if (e.key === 'Enter') apply(); });
     main.append(h('h1', {}, 'Service applications'), h('p', { class: 'sub' }, 'Every service a customer submits appears here, one row per service.'),
-      h('div', { class: 'bar' }, h('div', {}, h('label', { for: 'f-status' }, 'Status'), selStatus), h('div', {}, h('label', { for: 'f-q' }, 'Search'), inQ), h('button', { class: 'b p', type: 'button', onclick: apply }, 'Search')),
+      h('div', { class: 'bar' }, h('div', {}, h('label', { for: 'f-status' }, 'Status'), selStatus), h('div', {}, h('label', { for: 'f-pay' }, 'Payment'), selPay), h('div', {}, h('label', { for: 'f-q' }, 'Search'), inQ), h('button', { class: 'b p', type: 'button', onclick: apply }, 'Search')),
       msg, h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, ['Reference', 'Customer', 'Service', 'Amount', 'Payment', 'Status', 'Assigned', 'Submitted'].map(function (c) { return h('th', {}, c); }))), body)),
       h('div', { class: 'pg' }, info, h('div', { class: 'row', style: 'display:flex;gap:8px' }, prev, next)));
 
     async function load() {
       msg.textContent = '';
       try {
-        var r = await rpc('admin_list_applications', { p_status: st.status || null, p_search: st.q || null, p_limit: st.size, p_offset: st.page * st.size });
+        var r = await rpc('admin_list_applications', { p_status: st.status || null, p_search: st.q || null, p_limit: st.size, p_offset: st.page * st.size, p_payment: st.pay || null });
         st.total = r.total; body.replaceChildren();
-        if (!r.rows.length) body.append(h('tr', {}, h('td', { colspan: 8, class: 'empty' }, (inQ.value.trim() || selStatus.value) ? 'No applications match your search.' : 'No applications yet. They will appear here as customers submit them.')));
+        if (!r.rows.length) body.append(h('tr', {}, h('td', { colspan: 8, class: 'empty' }, (inQ.value.trim() || selStatus.value || selPay.value) ? 'No applications match your search.' : 'No applications yet. They will appear here as customers submit them.')));
         r.rows.forEach(function (x) {
           var tr = h('tr', { tabindex: 0, role: 'button', 'aria-label': 'Open ' + x.reference, onclick: function () { openDetail(x.id); }, onkeydown: function (e) { if (e.key === 'Enter') openDetail(x.id); } },
             h('td', {}, h('b', {}, x.reference), h('div', { class: 'sub2' }, x.order_reference), (x.documents || x.uploads_to_review) ? h('div', { class: 'sub2' }, x.documents + ' sent · ' + x.uploads_to_review + ' to review') : null),
             h('td', {}, x.customer_name || '—', h('div', { class: 'sub2' }, x.customer_email || ''), x.account_type === 'agent' ? h('div', { class: 'sub2' }, 'Agent order') : null),
             h('td', {}, x.service), h('td', {}, x.amount == null ? 'To be confirmed' : money(x.amount), x.estimate ? h('div', { class: 'sub2' }, 'estimate') : null),
-            h('td', {}, badge(x.payment_status)), h('td', {}, badge(x.status)), h('td', {}, x.assigned_to || '—'), h('td', {}, when(x.created_at)));
+            h('td', {}, payBadge(x.payment_status)), h('td', {}, badge(x.status)), h('td', {}, x.assigned_to || '—'), h('td', {}, when(x.created_at)));
           body.append(tr);
         });
         var from = st.total ? st.page * st.size + 1 : 0, to = Math.min(st.total, (st.page + 1) * st.size);
@@ -89,7 +92,7 @@
 
       var s1 = section('Customer and payment');
       s1.append(h('dl', { class: 'kv' }, h('dt', {}, 'Name'), h('dd', {}, c.name || '—'), h('dt', {}, 'Email'), h('dd', {}, c.email || '—'), h('dt', {}, 'Phone'), h('dd', {}, c.phone || '—'),
-        h('dt', {}, 'Account'), h('dd', {}, o.account_type === 'agent' ? 'Agent (discounted price)' : 'Customer'), h('dt', {}, 'Payment'), h('dd', {}, badge(o.payment_status)),
+        h('dt', {}, 'Account'), h('dd', {}, o.account_type === 'agent' ? 'Agent (discounted price)' : 'Customer'), h('dt', {}, 'Payment'), h('dd', {}, payBadge(o.payment_status)),
         h('dt', {}, 'Submitted'), h('dd', {}, when(it.created_at)), it.quantity > 1 ? [h('dt', {}, 'Quantity'), h('dd', {}, String(it.quantity))] : null, o.bundle_name ? [h('dt', {}, 'Package'), h('dd', {}, o.bundle_name)] : null));
       dr.append(s1);
 
