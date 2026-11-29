@@ -646,6 +646,19 @@ h1,h2,h3,h4{font-family:var(--d)!important;font-weight:700!important}h2:where([d
 @media(max-width:600px){.fl{gap:8px 18px;padding-top:22px}}
 html.vpb .sc{visibility:hidden}
 #ft[hidden]{display:none!important}
+#ft{background:#0a2552;color:#d7e3f8;border-top:0;padding:0!important}
+#ft [hidden]{display:none!important}
+#ft .fw{max-width:1100px;margin:0 auto;padding:36px clamp(14px,4vw,28px) 22px}
+#ft .fg{display:grid;grid-template-columns:1.3fr .8fr .8fr 1.2fr;gap:28px}
+#ft .fh{display:block;color:#fff;font-size:15px;margin-bottom:10px}
+#ft p,#ft li{color:#c3d3ee;font-size:14px;margin:6px 0;line-height:1.5}
+#ft ul{list-style:none;margin:0;padding:0}
+#ft a{color:#fff;text-decoration:none}
+#ft a:hover,#ft a:focus-visible{text-decoration:underline}
+#ft .fl{border-top:1px solid #ffffff2e;margin-top:26px;padding-top:16px;font-size:13px;color:#a9bddf}
+#ft .fs2{padding:12px clamp(14px,4vw,28px);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:13px;color:#c3d3ee}
+@media(max-width:900px){#ft .fg{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#ft .fg{grid-template-columns:1fr}}
 .scl{text-decoration:none;color:inherit;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .scl:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,42,91,.14)}
 .scl:focus-visible{outline:3px solid var(--nb);outline-offset:2px}
@@ -690,7 +703,18 @@ body.inapp nav{justify-content:flex-start}
 <section class="sc" id="orders"><div class="w sec"><h2>My applications</h2><div id="ol" class="mt">No applications yet.</div></div></section>
 <section class="sc" id="policy"><div class="w sec pol" style="max-width:820px"><button class="btn g" onclick="go(prev)">Back</button><div id="pn2" class="pn2h" role="heading" aria-level="2" style="font-size:clamp(28px,4vw,40px);margin:18px 0 6px"></div><div id="pb"></div></div></section>
 </main>
-<footer id="ft" hidden><span id="yr" hidden></span></footer>
+<footer id="ft" hidden>
+<div id="ftf" class="fw" hidden>
+<div class="fg">
+<div><b class="fh">Verripoint Technologies</b><p>Trading as Verripoint Registration Centre. An independent business consultancy and service facilitation agency based in Nigeria.</p></div>
+<div><b class="fh">Explore</b><ul><li><a href="/about" onclick="go('about');return false">About us</a></li><li><a href="/contact" onclick="go('contactp');return false">Contact</a></li><li><a href="/check-status" onclick="go('track');return false">Check status</a></li><li><a href="/become-an-agent" onclick="go('agentform');return false">Become an agent</a></li></ul></div>
+<div><b class="fh">Legal</b><ul><li><a href="/terms" onclick="pl('terms');return false">Terms of Service</a></li><li><a href="/privacy" onclick="pl('privacy');return false">Privacy Policy</a></li><li><a href="/cookies" onclick="pl('cookie');return false">Cookie Policy</a></li><li><a href="/refund" onclick="pl('refund');return false">Refund Policy</a></li></ul></div>
+<div><b class="fh">Contact us</b><ul><li><a href="tel:+2348132437844">+234 813 243 7844</a></li><li><a href="tel:+2348103435348">+234 810 343 5348</a></li><li><a href="mailto:hillzconsultant@gmail.com">hillzconsultant@gmail.com</a></li><li>Shop 14, Block C, Unique Plaza, Behind Medium Prison, Abuja-FCT.</li></ul></div>
+</div>
+<div class="fl">© <span id="yr"></span> Verripoint Technologies. We are not the Corporate Affairs Commission (CAC) or any government agency.</div>
+</div>
+<div id="fts" class="fw fs2" hidden><span>© <span id="yr2"></span> Verripoint Technologies</span><a href="/terms" onclick="pl('terms');return false">Terms of Service</a><a href="/privacy" onclick="pl('privacy');return false">Privacy Policy</a><a href="/cookies" onclick="pl('cookie');return false">Cookie Policy</a></div>
+</footer>
 <div id="ck" class="ck" hidden role="dialog" aria-label="Cookie consent"><div><b>Cookies.</b> Essential cookies keep the site working. We use optional cookies only if you accept them. <a href="/cookies" onclick="pl('cookie');return false">Cookie policy</a></div><div class="row"><button class="btn g" onclick="pl('prefs')">Manage preferences</button><button class="btn g" onclick="cc({p:0,a:0,m:0})">Reject non-essential</button><button class="btn o" onclick="cc({p:1,a:1,m:1})">Accept all</button></div></div>
 <div id="md" class="md" hidden onclick="if(event.target===this)cm()"><div class="mb" role="dialog" aria-modal="true"><button class="x" onclick="cm()" aria-label="Close">×</button><div id="mc"></div></div></div>
 
@@ -869,7 +893,7 @@ These terms shall be interpreted in accordance with the applicable laws of the F
 ### 16. Contact Information
 
 `+CONTACT],
-privacy:['Privacy Policy',HEAD+`
+privacy:['Privacy Policy',HEAD.replace('6 November 2026','29 November 2026')+`
 ### 1. Introduction
 
 Verripoint Technologies, operating as Verripoint Registration Centre, respects the privacy of its customers, website visitors, agents, and other individuals who interact with our services.
@@ -892,6 +916,17 @@ Depending on the service requested, we may collect the following information.
 - Profile photograph.
 - National Identification Number (NIN), where necessary.
 - Relevant identity documents.
+
+**Agent application information**
+
+If you apply to become a Verripoint agent, we also collect:
+
+- Your passport photograph, a selfie photograph, and a photo or PDF of your NIN card.
+- Your date of birth, address, state of origin and state of residence.
+- Your occupation, education level, languages, and your reason for applying.
+- Your next of kin's name, relationship, phone number and address.
+- The date and version of the agent rules and the identity-check consent you agreed to.
+- Agent fee payment records, such as the payment reference, amount and date, and any promo code you used.
 
 **Business information**
 
@@ -927,6 +962,8 @@ We may use collected information to:
 - Verify payments and maintain transaction records.
 - Create and manage agent accounts.
 - Calculate and manage agent commissions.
+- Review agent applications, including checking the identity of applicants against the NIN card, selfie and passport photograph they submit.
+- Process the annual agent fee, renewals and refunds, and send reminders about agent membership renewal.
 - Prevent fraud and unauthorised access.
 - Meet applicable legal and regulatory obligations.
 - Improve our website and service delivery where permitted.
@@ -963,6 +1000,12 @@ Verripoint will:
 
 Customers should submit genuine documents and ensure they are authorised to provide information belonging to another individual.
 
+**Agent identity records (NIN card and selfie)**
+
+If you apply to become an agent, you must upload your own NIN card and a selfie photograph. We collect them to confirm who you are and to help protect clients and Verripoint from fraud. You are asked to agree to this identity check before you submit your application.
+
+These files are stored privately. Only authorised staff can open them, and they are never shown publicly. We keep them while your agent account is active and for 6 years after it ends. We may share them with the police or other authorities where the law requires or allows.
+
 ### 6. Marketing Communications and Your Choices
 
 Verripoint may send promotional communications about its services, offers, business registration opportunities, updates, and related products.
@@ -986,7 +1029,7 @@ We will maintain appropriate records of marketing preferences and opt-out reques
 We may share relevant information with:
 
 - Government agencies and regulatory authorities involved in requested services.
-- Payment service providers.
+- Payment service providers. Payments are processed by Paystack. We keep the payment reference, amount and date, but not your full card details.
 - Identity verification providers where legitimately required.
 - Technology, hosting, communication, and other service providers supporting our operations.
 - Professional advisers or legal authorities where required by law.
@@ -1023,7 +1066,7 @@ No internet-based system can be guaranteed to be completely secure. We will take
 
 Personal information will be retained only for as long as reasonably necessary for the purposes for which it was collected, including service delivery, customer support, legal obligations, dispute resolution, and recordkeeping.
 
-Specific retention periods should be established for application records, identity documents, payment records, agent accounts, and other categories of information.
+Agent identity records (the NIN card and selfie photograph of agent applicants) are kept while your agent account is active and for 6 years after it ends. Other records are kept only for as long as the purposes above require.
 
 When information is no longer required, it will be securely deleted, anonymised, or otherwise disposed of in accordance with applicable requirements.
 
@@ -1164,13 +1207,14 @@ function login(e,role,ok){me={email:e,role,ok:role==='agent'&&(ok!==undefined?ok
 function out(){if(sb)sb.auth.signOut().catch(()=>{});me=null;user=0;pend=0;sel=new Set();bun=null;tcs=new Set();$('#wz').innerHTML='';hd();go('centre')}
 function mtn(s){let t='csl';if(me){const ok=me.role==='customer'?(s==='dash'||s==='svcpage'):(s==='agentstatus'||s==='svcpage')&&(me.ok||(s==='svcpage'&&PEND()));t=ok?(s==='svcpage'?'ssl':me.role==='customer'?'dsl':'asl'):'svh'}$('#'+t).appendChild($('#svb'));$('#svb').classList.toggle('lk',PEND());{const pn=!!(me&&me.role==='agent'&&!me.ok&&s==='svcpage'),n=$('#svnote'),u=$('#svsub');if(n)n.hidden=!pn;if(u)u.hidden=pn}cards()}
 function slm(){const a=lm==='agent';$('#e2').textContent='';$('#sit').textContent=a?'Agent login':'Sign in';const e=$('#sis');e.dataset.t=a?'Sign in to your agent account to check your application or place agent orders.':'Welcome back. Sign in to continue.';$('#sil').innerHTML=`<a href="#" onclick="go('forgot');return false">Forgot password?</a> · ${a?'<a href="#" onclick="go(\'agentform\');return false">Apply to become an agent</a>':'<a href="#" onclick="go(\'signup\');return false">Create account</a>'}<br><span style="display:block;margin-top:8px">${a?'Customer? <a href="#" onclick="go(\'signin\');return false">Customer sign in</a>':'Verripoint agent? <a href="#" onclick="go(\'agentlogin\');return false">Agent login</a>'}</span>`}
+function ftu(s){const f=$('#ft');if(!f)return;const m=!me?(s==='centre'?'f':['signin','signup','forgot','verify'].includes(s)?'s':''):'';$('#ftf').hidden=m!=='f';$('#fts').hidden=m!=='s';f.hidden=!m;if(m==='s')$('#yr2').textContent=new Date().getFullYear()}
 function go(s){if((s==='svcpage'||s==='notifs')&&!me)s='centre';const c0=document.querySelector('.sc.on');if(c0&&c0.id!=='policy')prev=c0.id;
 if(me&&['signup','signin','agentlogin','forgot','verify'].includes(s))s=rt();if(me&&s==='agentform'&&me.role==='agent')s=rt();
 if(s==='dash'&&!(me&&me.role==='customer'))s=me?'agentstatus':'signin';
 if(s==='agentstatus'&&!(me&&me.role==='agent'))s=me?'dash':'agentlogin';
 if((s==='orders'||s==='apply')&&!user)s=me?'agentstatus':'signin';
 if(s==='agentlogin'){lm='agent';s='signin'}else if(s==='signin')lm='customer';
-$$('.pn').forEach(e=>e.hidden=!pend);$$('.sc').forEach(e=>e.classList.remove('on'));$('#'+s).classList.add('on');document.body.dataset.sec=s;if(typeof TT!=='undefined')document.title=TT[s]||TT.centre;scrollTo(0,0);$('nav').classList.remove('on');if(s==='orders')ro();if(s==='notifs')nbLoad();if(s==='dash'||s==='agentstatus')dstats();if(s==='agentform')agInit();if(s==='agentstatus')ags();if(s==='signin')slm();mtn(s);navact(s);if(s==='verify')vset();if(s==='forgot'&&!recov){$('#fq').hidden=false;$('#rs').hidden=true;$('#fh').textContent='Reset password';$('#e3').textContent=''}$$('#'+s+' .tw').forEach(tp)}
+$$('.pn').forEach(e=>e.hidden=!pend);$$('.sc').forEach(e=>e.classList.remove('on'));$('#'+s).classList.add('on');document.body.dataset.sec=s;ftu(s);if(typeof TT!=='undefined')document.title=TT[s]||TT.centre;scrollTo(0,0);$('nav').classList.remove('on');if(s==='orders')ro();if(s==='notifs')nbLoad();if(s==='dash'||s==='agentstatus')dstats();if(s==='agentform')agInit();if(s==='agentstatus')ags();if(s==='signin')slm();mtn(s);navact(s);if(s==='verify')vset();if(s==='forgot'&&!recov){$('#fq').hidden=false;$('#rs').hidden=true;$('#fh').textContent='Reset password';$('#e3').textContent=''}$$('#'+s+' .tw').forEach(tp)}
 $('#mq').innerHTML=['Business name','Limited company','NGO and church','SCUML','PenCom','NSITF','ITF','BPP','Trademark','Branding'].concat(['Business name','Limited company','NGO and church','SCUML','PenCom','NSITF','ITF','BPP','Trademark','Branding']).map(x=>'<span>'+x+'</span>').join('');
 async function su(){if(!$('#st').checked){$('#ag1').classList.add('shake');setTimeout(()=>$('#ag1').classList.remove('shake'),450);return}const e=$('#se').value.trim().toLowerCase(),p=$('#sp').value;$('#e1').textContent=!/^\S+@\S+\.\S+$/.test(e)?'Enter a valid email.':p.length<8?'Use at least 8 characters.':!/[A-Za-z]/.test(p)||!/\d/.test(p)?'Use at least one letter and one number.':'';if($('#e1').textContent)return;
 if(!sb){$('#e1').textContent='Sign-up is temporarily unavailable. Please try again later.';return}
