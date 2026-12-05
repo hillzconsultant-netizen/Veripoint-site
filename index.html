@@ -659,6 +659,26 @@ html.vpb .sc{visibility:hidden}
 #ft .fs2{padding:12px clamp(14px,4vw,28px);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:13px;color:#c3d3ee}
 @media(max-width:900px){#ft .fg{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#ft .fg{grid-template-columns:1fr}}
+.rf{background:#0a2552;color:#fff;border-radius:16px;padding:24px;margin:24px 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 32px;align-items:center}
+.rf h3{font:600 24px/32px var(--d);margin:0 0 8px;color:#fff}
+.rf p{margin:0;color:#c3d3ee;font-size:14px;line-height:20px;max-width:46ch}
+.rf ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.rf li{display:flex;gap:8px;align-items:center;margin:0;color:#fff;font-size:14px;line-height:20px}
+.rf li svg,.rf .nt svg{flex:none;color:#8db8ff}
+.rf .tk{background:#fff;color:#0a2552;border-radius:12px;padding:20px;border:1px dashed #b4c2dd}
+.rf .tk small{display:block;color:#5b6070;font-size:12px;line-height:16px;margin-bottom:4px}
+.rf .tc{font:600 32px/40px var(--d);letter-spacing:.06em;margin:0 0 16px;overflow-wrap:anywhere}
+.rf .tb{display:flex;gap:8px;flex-wrap:wrap}
+.rf .rb{font:600 14px/20px var(--b);padding:10px 16px;border-radius:10px;border:1px solid #0a2552;background:#0a2552;color:#fff;cursor:pointer;transition:background-color .15s,border-color .15s}
+.rf .rb:hover{background:#12336f;border-color:#12336f}
+.rf .rb.s{background:#fff;color:#0a2552;border-color:#c3cfe3}
+.rf .rb.s:hover{background:#f1f5fb;border-color:#a9b9d6}
+.rf .rb:focus-visible{outline:2px solid #1d5bd8;outline-offset:2px}
+.rf .nt{grid-column:1/-1;display:flex;gap:8px;align-items:center;max-width:none;background:#ffffff14;border-radius:10px;padding:8px 12px;color:#fff}
+.rf .st{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid #ffffff26;padding-top:16px}
+.rf .st b{display:block;font:600 20px/28px var(--d);font-variant-numeric:tabular-nums}
+.rf .st span{display:block;color:#a9bddf;font-size:12px;line-height:16px}
+@media(max-width:720px){.rf{grid-template-columns:minmax(0,1fr);padding:20px}.rf .tc{font-size:28px;line-height:36px}.rf .st b{font-size:18px}}
 .scl{text-decoration:none;color:inherit;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .scl:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,42,91,.14)}
 .scl:focus-visible{outline:3px solid var(--nb);outline-offset:2px}
@@ -1210,7 +1230,8 @@ function mtn(s){let t='csl';if(me){const ok=me.role==='customer'?(s==='dash'||s=
 function slm(){const a=lm==='agent';$('#e2').textContent='';$('#sit').textContent=a?'Agent login':'Sign in';const e=$('#sis');e.dataset.t=a?'Sign in to your agent account to check your application or place agent orders.':'Welcome back. Sign in to continue.';$('#sil').innerHTML=`<a href="#" onclick="go('forgot');return false">Forgot password?</a> · ${a?'<a href="#" onclick="go(\'agentform\');return false">Apply to become an agent</a>':'<a href="#" onclick="go(\'signup\');return false">Create account</a>'}<br><span style="display:block;margin-top:8px">${a?'Customer? <a href="#" onclick="go(\'signin\');return false">Customer sign in</a>':'Verripoint agent? <a href="#" onclick="go(\'agentlogin\');return false">Agent login</a>'}</span>`}
 function refCopy(t,b){const o=b.textContent,ok=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent=o},1500)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>{});else{const i=document.createElement('input');i.value=t;document.body.append(i);i.select();try{document.execCommand('copy');ok()}catch(e){}i.remove()}}
 function refRender(){const els=['#refc','#refa'].map(x=>$(x)).filter(Boolean);if(!els.length)return;const d=refD;
-const html=!d?'':`<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:4px">Refer and earn</h3><p class="mt" style="margin:0 0 10px">Share your code. A new customer who signs up with it gets 5% off their first order, and you earn 5% commission when that first order is paid.</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font:600 24px var(--d);letter-spacing:.04em">${esc(d.code)}</b><button class="btn g" type="button" data-c="code">Copy code</button><button class="btn g" type="button" data-c="link">Copy link</button></div><p class="mt" style="margin:10px 0 0">People referred: <b>${Number(d.referred_count)||0}</b> · Commission pending: <b>${N(Number(d.pending_amount)||0)}</b> · Paid: <b>${N(Number(d.paid_amount)||0)}</b></p>${d.discount_available?'<p class="mt" style="margin:8px 0 0">✓ You have 5% off your first order, because you signed up with a referral code.</p>':''}</div>`;
+const ck='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+const html=!d?'':`<section class="rf" aria-label="Refer and earn"><div class="rl"><h3>Refer and earn</h3><p>Share your code with new customers. You both benefit when they place their first order.</p><ul><li>${ck}<span>They get 5% off their first order</span></li><li>${ck}<span>You earn 5% commission when it is paid</span></li></ul></div><div class="tk"><small>Your referral code</small><div class="tc">${esc(d.code)}</div><div class="tb"><button class="rb" type="button" data-c="link">Copy link</button><button class="rb s" type="button" data-c="code">Copy code</button></div></div>${d.discount_available?`<p class="nt">${ck}<span>You have 5% off your first order, thanks to a referral code</span></p>`:''}<div class="st"><div><b>${Number(d.referred_count)||0}</b><span>People referred</span></div><div><b>${N(Number(d.pending_amount)||0)}</b><span>Commission pending</span></div><div><b>${N(Number(d.paid_amount)||0)}</b><span>Commission paid</span></div></div></section>`;
 els.forEach(e=>{e.innerHTML=html;e.querySelectorAll('button[data-c]').forEach(b=>{b.onclick=()=>refCopy(b.dataset.c==='code'?d.code:location.origin+'/?ref='+d.code,b)})})}
 async function refInfo(){if(!sb||!me)return;if(!(me.role==='customer'||(me.role==='agent'&&me.ok))){refD=null;return}const em=me.email;
 try{const r=await sb.rpc('my_referral');if(r.error||!r.data)return;if(me&&me.email===em){const was=!!(refD&&refD.discount_available);refD=r.data;refRender();if(was!==!!refD.discount_available){try{cards()}catch(z){}}}}catch(z){}}
