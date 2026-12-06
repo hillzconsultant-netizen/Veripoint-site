@@ -691,6 +691,12 @@ html.vpb .sc{visibility:hidden}
 .rfx-rules li:before{counter-increment:rr;content:counter(rr);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#e8eefb;color:#0a2552;font:600 13px/24px var(--b);text-align:center}
 .rfx-rules li b{font-weight:600}
 @media(max-width:720px){.rfx{grid-template-columns:minmax(0,1fr);padding:20px}.rfx-cd{font-size:28px;line-height:36px}.rfx-n{font-size:18px}.rfx-form{grid-template-columns:minmax(0,1fr)}.rfx-card{padding:20px}}
+#done .cn{background:#fff;min-height:calc(100vh - 76px);padding:40px 16px}
+#done .cn:before{display:none}
+#done .bx{width:min(480px,100%);padding:32px;border:1px solid #e1e7f2;border-radius:20px;box-shadow:0 12px 32px -12px #0b2a5b2e,0 2px 6px #0b2a5b14}
+#done .bx>.mt{margin:0 0 16px}
+#done .bx>.row{margin-top:24px}
+@media(max-width:560px){#done .cn{padding:24px 12px}#done .bx{padding:24px 20px}}
 .scl{text-decoration:none;color:inherit;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .scl:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,42,91,.14)}
 .scl:focus-visible{outline:3px solid var(--nb);outline-offset:2px}
@@ -1438,20 +1444,28 @@ if(rows.length)o[t]=rows.length===1?rows[0]:rows});
 if(k==='tm')o['Trademark classes']=[...tcs].map(String);
 if(files.length)o['Files attached with this application']=files;
 return o}
-async function upFiles(out,uid){const r={ok:0,bad:[]};
+var UPF=null;
+const OFFMSG='You seem to be offline. Check your internet and press the button again.';
+async function upOne(uid,it,label,f){try{const path=uid+'/'+it+'/'+crypto.randomUUID()+'-'+f.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80);
+const u=await sb.storage.from('customer-uploads').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});if(u.error)return false;
+const n=await sb.from('uploads').insert({order_item_id:it,user_id:uid,label:label,storage_path:path,file_name:f.name,mime:f.type||null,size_bytes:f.size});
+if(n.error){await sb.storage.from('customer-uploads').remove([path]);return false}return true}catch(e){return false}}
+function upRender(){const el=$('#upl');if(!el||!UPF)return;const f=UPF.items,cnt=f.reduce((m,x)=>{m[x.f.name]=(m[x.f.name]||0)+1;return m},{}),names=Object.keys(cnt).map(n=>cnt[n]>1?esc(n)+' ('+cnt[n]+' files)':esc(n)).join(', ');
+el.innerHTML=(UPF.ok?`<p class="mt">${UPF.ok} file${UPF.ok>1?'s':''} uploaded securely.</p>`:'')+(f.length?`<p class="er">${f.length} file${f.length>1?'s':''} could not be uploaded: ${names}. Your application is saved. Check your internet, then press the button to try again.</p><div style="margin:8px 0 12px"><button class="btn g" id="rtry" type="button" onclick="retryUp()">Try uploading again</button> <span class="er" id="rtm" role="alert"></span></div>`:'')+(UPF.extra?'<p class="er">Some other files could not be uploaded. Our team will ask you for them.</p>':'')}
+async function retryUp(){const u=UPF;if(!u||!u.items.length)return;const b=$('#rtry'),m=$('#rtm');if(navigator.onLine===false){if(m)m.textContent=OFFMSG;return}
+if(b){b.disabled=true;b.textContent='Uploading…'}if(m)m.textContent='';
+const still=[];let ok=0;for(const x of u.items){if(await upOne(u.uid,x.it,x.label,x.f))ok++;else still.push(x)}
+u.items=still;u.ok+=ok;upRender()}
+async function upFiles(out,uid){const r={ok:0,bad:[],failed:[]};
 try{const{data:oi}=await sb.from('order_items').select('id,service_code').eq('order_id',out.order_id),idOf={};(oi||[]).forEach(x=>idOf[x.service_code]=x.id);
 for(const k of ids()){const it=idOf[k];if(!it)continue;
 for(const i of $$('#f-'+k+' input[type=file]')){const f=i.files&&i.files[0],hd=i.closest('[hidden]');if(!f||(hd&&hd!==$('#f-'+k)&&$('#f-'+k).contains(hd)))continue;
-const path=uid+'/'+it+'/'+crypto.randomUUID()+'-'+f.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80);
-const u=await sb.storage.from('customer-uploads').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
-if(u.error){r.bad.push(f.name);continue}
-const n=await sb.from('uploads').insert({order_item_id:it,user_id:uid,label:i.name,storage_path:path,file_name:f.name,mime:f.type||null,size_bytes:f.size});
-if(n.error){await sb.storage.from('customer-uploads').remove([path]);r.bad.push(f.name);continue}r.ok++}}}catch(e){r.bad.push('some files')}
+if(await upOne(uid,it,i.name,f))r.ok++;else{r.bad.push(f.name);r.failed.push({it,label:i.name,f})}}}}catch(e){r.bad.push('some files')}
 return r}
 async function sub(){const er=$('#pe');if(!$('#pc').checked){er.textContent='Please confirm the privacy acknowledgement to submit.';return}
 const nb=$('#nx'),lbl=nb.textContent;nb.disabled=true;nb.textContent='Submitting…';er.textContent='';
 const fail=m=>{er.textContent=m;nb.disabled=false;nb.textContent=lbl};
-try{if(!sb)return fail('Ordering is temporarily unavailable. Please try again later.');
+try{if(!sb)return fail('Ordering is temporarily unavailable. Please try again later.');if(navigator.onLine===false)return fail(OFFMSG);
 const ss=await sb.auth.getSession(),tok=ss.data&&ss.data.session&&ss.data.session.access_token;if(!tok)return fail('Please sign in again to submit.');
 const items=ids().map(k=>{const it={code:k,form_data:collect(k)};
 if(MU[k]){const i=$('#f-'+k+' [name="'+MU[k]+'"]');it.quantity=Math.max(1,Math.floor(+(i&&i.value)||1))}
@@ -1464,15 +1478,15 @@ const res=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/functions/v1/cre
 const out=await res.json().catch(()=>({}));
 if(!res.ok)return fail(out.error||'We could not submit your application. Please try again.');
 nb.textContent='Uploading files…';const up=await upFiles(out,ss.data.session.user.id);nb.disabled=false;nb.textContent=lbl;
-$('#dr').innerHTML=`<p>Order <b>${esc(out.reference)}</b></p><table>`+(out.items||[]).map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.reference)}</td></tr>`).join('')+'</table>'+(out.total_charged!=null?`<p class="mt">${out.has_unpriced_items?'Estimated total':'Total'}: <b>${N(out.total_charged)}</b>${out.has_unpriced_items?' (some fees will be confirmed by our team)':''}</p>`:'')+(up.ok?`<p class="mt">${up.ok} file${up.ok>1?'s':''} uploaded securely.</p>`:'')+(up.bad.length?`<p class="er">These files could not be uploaded: ${esc(up.bad.join(', '))}. Your application is saved and our team will ask you for them.</p>`:'')+'<br>';
+$('#dr').innerHTML=`<p>Order <b>${esc(out.reference)}</b></p><table>`+(out.items||[]).map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.reference)}</td></tr>`).join('')+'</table>'+(out.total_charged!=null?`<p class="mt">${out.has_unpriced_items?'Estimated total':'Total'}: <b>${N(out.total_charged)}</b>${out.has_unpriced_items?' (some fees will be confirmed by our team)':''}</p>`:'')+'<div id="upl"></div><br>';UPF={uid:ss.data.session.user.id,items:up.failed,ok:up.ok,extra:up.bad.length>up.failed.length};upRender();
 sel=new Set();bun=null;tcs=new Set();$('#wz').innerHTML='';
 const pay=!!out.order_id&&Number(out.total_charged)>0&&!out.has_unpriced_items,dn=$('#done');
 dn.querySelector('h2').textContent=pay?'One last step: payment':'Application submitted';
 dn.querySelector('p.mt').textContent=pay?'Your application is saved. Pay now to complete it.':'Your application has been received and saved. Our team will review it.';
 if(pay){$('#dr').insertAdjacentHTML('beforeend','<div style="margin:14px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn p" id="dpay" type="button" data-o="'+esc(out.order_id)+'" onclick="payOrder(this)">Pay '+N(out.total_charged)+' now</button><span class="er"></span></div><p class="mt">You will be taken to Paystack’s secure payment page.</p>');
-setTimeout(()=>{const b=$('#dpay'),on=document.querySelector('.sc.on');if(b&&on&&on.id==='done'&&!b.disabled)b.click()},1500)}
+if(!up.bad.length)setTimeout(()=>{const b=$('#dpay'),on=document.querySelector('.sc.on');if(b&&on&&on.id==='done'&&!b.disabled)b.click()},1500)}
 if(refD&&refD.discount_available){refD.discount_available=false;try{cards()}catch(z){}}
-go('done')}catch(x){fail('We could not reach the server. Please check your connection and try again.')}}
+go('done')}catch(x){fail(navigator.onLine===false?OFFMSG:'We could not reach the server. Please check your connection and try again.')}}
 
 async function nbCount(){try{if(!sb||!me)return;const{count,error}=await sb.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null);if(error)return;const b=$('#nbc');b.textContent=count>9?'9+':String(count||'');b.hidden=!count}catch(e){}}
 setInterval(()=>{if(me)nbCount()},60000);
@@ -1509,9 +1523,10 @@ if(!ok)return '<div class="mt" style="margin:8px 0">Amount: to be confirmed by o
 return '<div style="margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span><b>'+N(Number(o.total_charged))+'</b> <span class="mt">'+(ps==='pending'?'payment started, not completed':'unpaid')+'</span></span><button class="btn p" type="button" data-o="'+esc(o.id)+'" onclick="payOrder(this)">Pay now</button><span class="er"></span></div>'}
 async function payOrder(b){const m=b.nextElementSibling;m.textContent='';b.disabled=true;const t=b.textContent;b.textContent='Please wait…';
 try{const ss=await sb.auth.getSession(),tok=ss.data&&ss.data.session&&ss.data.session.access_token;if(!tok){m.textContent='Please sign in again.';return}
+if(navigator.onLine===false){m.textContent=OFFMSG;return}
 const res=await fetch('https://ivlzagkltnzdsxuwjlqy.supabase.co/functions/v1/create-payment',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:'sb_publishable_ir3Zjv-fOjiembeHWPIgIA_icnN0iav'},body:JSON.stringify({order_id:b.dataset.o})});
 const out=await res.json().catch(()=>({}));if(!res.ok||!out.authorization_url){m.textContent=out.error||'We could not start the payment. Please try again.';return}
-location.href=out.authorization_url}catch(e){m.textContent='We could not start the payment. Please try again.'}finally{b.disabled=false;b.textContent=t}}
+location.href=out.authorization_url}catch(e){m.textContent=navigator.onLine===false?OFFMSG:'We could not start the payment. Please try again.'}finally{b.disabled=false;b.textContent=t}}
 const PAYREF=new URLSearchParams(location.search).get('paid')||'';
 async function payWatch(ref){go('orders');history.replaceState(null,'',location.pathname);const el=$('#ol');if(!el||!sb)return;
 let bn=document.getElementById('payb');if(!bn){bn=document.createElement('div');bn.id='payb';bn.className='card';bn.style.cssText='margin:0 0 14px;background:#EAF4FE';el.parentNode.insertBefore(bn,el)}
