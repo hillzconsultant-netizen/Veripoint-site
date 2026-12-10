@@ -716,6 +716,19 @@ html.vpb .sc{visibility:hidden}
 .hxs{transition:background-color .3s,color .3s}
 @media(max-width:900px){.hxg{grid-template-columns:1fr;gap:30px}.hxv{max-width:520px;margin:0 auto}}
 @media(max-width:560px){.hxp{width:64%;height:78%}.hxd{width:60%;top:16%}}
+.hxcta .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;line-height:1}
+.hxcta .btn svg{display:block;flex:none;animation:hxarr 1.7s ease-in-out infinite}
+.hxcta .btn:hover svg{animation-duration:.9s}
+@keyframes hxarr{0%,55%,100%{transform:translateX(0)}28%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.hxcta .btn svg{animation:none}}
+.card.bun{position:relative;overflow:hidden;background:linear-gradient(160deg,#FFFBF0,#F8ECC9);border:1px solid #D9B65A;box-shadow:0 1px 0 #fff inset,0 18px 34px -22px #B8892B99}
+.card.bun:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:34%;background:linear-gradient(100deg,transparent,#ffffffcc,transparent);transform:skewX(-20deg);animation:abtnsh 5s ease-in-out infinite;pointer-events:none}
+.card.bun .ic{background:#F6E7B8;color:#8A6212;border-color:#E3C677}
+.card.bun .pr{color:#8A6212}
+.card.bun .ic svg,.card.bun .ic svg *{stroke:#8A6212}
+.card.bun input[type=checkbox]{accent-color:#B8892B}
+.card.bun .bd{background:#F6E7B8;color:#6E4E0C}
+@media(prefers-reduced-motion:reduce){.card.bun:after{display:none}}
 .rfx-b.w{flex:1 1 100%}
 .rfx-list{display:grid;gap:0;margin:0;padding:0}
 .rfx-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
@@ -1960,8 +1973,8 @@ const cats={};(d.categories||[]).forEach(c=>cats[c.id]=c);
 const cl=t=>String(t==null?'':t).replace(/[;~|]/g,' ').replace(/\s+/g,' ').trim(),TY={text:'t',textarea:'a',number:'n',date:'d',select:'s',checkbox:'k'};
 (d.services||[]).forEach(x=>{if(S[x.code]||(x.unit&&x.unit!=='flat')||x.has_options)return;
 const cn=cl((cats[x.category_id]||{}).name);let g;
-if(/post/i.test(cn))g='post';else if(/complian/i.test(cn))g='comp';else if(/identity\s*&\s*legal/i.test(cn)){g='sub';DYN.sub.push(x.code)}else if(!cn||/^registration|trademark/i.test(cn)){g='reg';DYN.regs.push(x.code)}
-else{g='x'+String(x.category_id).replace(/[^a-z0-9]/gi,'').slice(0,8);if(!C[g]){C[g]={n:cn,t:cn.slice(0,7).toUpperCase(),d:'Select a service to apply.'};DYN.groups.push(g)}}
+if(/post/i.test(cn))g='post';else if(/complian/i.test(cn))g='comp';else if(!cn||/^registration|trademark/i.test(cn)){g='reg';DYN.regs.push(x.code)}
+else{g='x'+String(x.category_id).replace(/[^a-z0-9]/gi,'').slice(0,8);if(!C[g]){C[g]={n:cn,t:cn.slice(0,7).toUpperCase(),d:/identity/i.test(cn)?'NIN and other identity and legal services. Select a service to apply.':'Select a service to apply.'};DYN.groups.push(g)}}
 const price=x.price==null?null:Number(x.price);
 S[x.code]={n:cl(x.name),p:price!=null&&isFinite(price)&&price>0?price:null,d:cl(x.description),a:!!x.approx,g};
 const secs=[];((x.form_config&&x.form_config.sections)||[]).forEach(sec=>{const fs=(sec.fields||[]).map(f=>{const t=TY[f.type]||'t';return (f.required?'':'-')+cl(f.label)+'~'+t+(t==='s'?'~'+(f.options||[]).map(cl).join('|'):'')});if(fs.length)secs.push([cl(sec.title)||'Details',fs.join(';'),0])});
