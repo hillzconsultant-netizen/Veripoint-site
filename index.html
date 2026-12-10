@@ -1990,6 +1990,20 @@ if(ch)cards()}catch(e){}})();
 rvRender();
 hd();
 </script>
+<script>
+/* Age 18+ rule for date of birth fields in application forms (not for PSC rows or pension employees) */
+(function(){
+const MSG='This person must be 18 or older. Check the date of birth.';
+function skip(i){const f=i.closest('fieldset.fs'),h=f&&f.querySelector('h3'),m=i.closest('.fm');return (h&&h.textContent==='Persons with significant control')||(m&&m.id==='f-pen')}
+function cutoff(){const d=new Date();d.setFullYear(d.getFullYear()-18);return d.toISOString().slice(0,10)}
+function chk(i){if(!i||i.name!=='Date of birth'||i.type!=='date'||skip(i))return;
+const v=i.value,bad=!!v&&v>cutoff(),lb=i.closest('label');
+i.setCustomValidity(bad?MSG:'');
+let n=lb&&lb.nextElementSibling;if(n&&!n.classList.contains('dobm'))n=null;
+if(bad){if(!n&&lb){n=document.createElement('div');n.className='fi dobm';n.setAttribute('role','alert');n.style.cssText='color:#c0392b;font-weight:600';lb.insertAdjacentElement('afterend',n)}if(n)n.textContent=MSG}else if(n)n.remove()}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>chk(e.target),true));
+})();
+</script>
 <div class="fab"><div class="cp" id="cp" role="dialog" aria-label="Chat with Verripoint"><div class="ch"><b>Ask us anything</b><button class="cx" onclick="ct(0)" aria-label="Close chat">&times;</button></div><div id="cm" role="log" aria-live="polite"><div class="m">Hi, how can we help with your registration?</div></div><div class="row" style="flex-wrap:nowrap;margin-top:8px"><label for="ci" class="sr2">Your message</label><input id="ci" maxlength="500" placeholder="Type a message" autocomplete="off" onkeydown="if(event.key==='Enter')cs()"><button id="cb" class="btn o" onclick="cs()">Send</button></div></div><button id="cf" onclick="ct()" aria-label="Open chat" aria-expanded="false" aria-controls="cp"><svg class="vc" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3C6.5 3 2 6.8 2 11.5c0 2.3 1.1 4.4 2.9 5.9l-.9 3.8c-.1.5.4.9.9.7l3.9-1.9c1 .3 2.1.4 3.2.4 5.5 0 10-3.8 10-8.5S17.5 3 12 3Z"/><circle cx="8" cy="11.6" r="1.25" fill="#1D5BD8"/><circle cx="12" cy="11.6" r="1.25" fill="#1D5BD8"/><circle cx="16" cy="11.6" r="1.25" fill="#1D5BD8"/></svg></button></div><script>var TT={"centre": "Verripoint | Business Registration in Nigeria", "about": "About Verripoint | Verripoint Registration Centre", "contactp": "Contact Verripoint | Verripoint Registration Centre", "agentform": "Become a Verripoint Agent | Verripoint Registration Centre", "signin": "Sign in | Verripoint Registration Centre", "signup": "Create an account | Verripoint Registration Centre", "svcpage": "Services | Verripoint Registration Centre", "dash": "Dashboard | Verripoint Registration Centre", "agentstatus": "Agent dashboard | Verripoint Registration Centre", "orders": "My applications | Verripoint Registration Centre", "notifs": "Notifications | Verripoint Registration Centre", "referrals": "Referrals | Verripoint Registration Centre"};</script>
 <script>
 function svn(){if(me){go('svcpage')}else{dsh()}}
